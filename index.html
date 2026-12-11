@@ -583,6 +583,14 @@ let homeMonth = (()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMon
 function renderHomeCal(){ $('#hMonthTitle').textContent = MES[homeMonth.m]+' de '+homeMonth.y; gridInto('#hGrid', homeMonth.y, homeMonth.m, true); }
 $('#hPrevM').onclick = () => { homeMonth.m--; if(homeMonth.m<0){homeMonth.m=11;homeMonth.y--;} renderHomeCal(); };
 $('#hNextM').onclick = () => { homeMonth.m++; if(homeMonth.m>11){homeMonth.m=0;homeMonth.y++;} renderHomeCal(); };
+/* Deslizar para cambiar de mes */
+function onSwipe(el, fn){ let x0=null,y0=0,t0=0;
+  el.addEventListener('touchstart', e => { if(e.touches.length!==1){x0=null;return;} x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); }, {passive:true});
+  el.addEventListener('touchend', e => { if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5 && Date.now()-t0<800) fn(dx<0?1:-1); }, {passive:true}); }
+function slide(el,n){ el.classList.remove('slideL','slideR'); void el.offsetWidth; el.classList.add(n>0?'slideL':'slideR'); }
+onSwipe($('#hGrid'), n => { homeMonth.m+=n; if(homeMonth.m<0){homeMonth.m=11;homeMonth.y--;} if(homeMonth.m>11){homeMonth.m=0;homeMonth.y++;} renderHomeCal(); slide($('#hGrid'),n); });
+onSwipe($('#calGrid'), n => { calMonth.m+=n; if(calMonth.m<0){calMonth.m=11;calMonth.y--;} if(calMonth.m>11){calMonth.m=0;calMonth.y++;} renderCal(); slide($('#calGrid'),n); });
 $('#hToday').onclick = () => { const d=new Date(); homeMonth={y:d.getFullYear(), m:d.getMonth()}; renderHomeCal(); };
 
 /* ============ REGISTRO DEL DÍA ============ */
