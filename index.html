@@ -35,6 +35,7 @@ textarea{min-height:90px;resize:vertical}
 .between{justify-content:space-between}
 .btn{background:var(--rose);color:#fff;border-radius:999px;padding:.75rem 1.2rem;font-weight:600;font-size:1rem}
 .btn.ghost{background:var(--card2);color:var(--text)}
+.btn.outline{background:transparent;color:var(--amber);border:2px solid var(--amber)}
 .btn.small{padding:.5rem .9rem;font-size:.9rem}
 .btn:disabled{opacity:.5}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -59,7 +60,8 @@ textarea{min-height:90px;resize:vertical}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
 .calhead h2{margin:0;color:var(--rose)}.calhead h2::first-letter{text-transform:uppercase}
 .navbtn{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:1.4rem}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cell .num{max-width:100%}
 .grid .wd{text-align:center;font-size:.75rem;color:var(--muted);padding-bottom:4px}
 .cell{position:relative;aspect-ratio:1/1.12;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.05rem;background:transparent}
 .cell.out{opacity:.35}
@@ -71,6 +73,9 @@ textarea{min-height:90px;resize:vertical}
 .cell.today .num{outline:3px solid var(--text);outline-offset:1px}
 .cell .bar{position:absolute;bottom:4px;left:18%;right:18%;height:4px;border-radius:3px}
 .cell .log{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.grid.tint .cell{background:var(--ph,transparent)}
+.grid.tint .cell.fert .num{box-shadow:inset 0 0 0 2px var(--lav)}
+.grid.tint .cell.ov .num,.grid.tint .cell.period .num{box-shadow:none}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--muted);margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 
@@ -128,11 +133,29 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--muted);font-size:.92rem}
     <div class="chips-info" id="todayChips"></div>
     <div class="btns" style="justify-content:center;margin-top:8px">
       <button class="btn" id="btnStart">🩸 Me ha bajado hoy</button>
-      <button class="btn ghost" id="btnLogToday">Registrar hoy</button>
+      <button class="btn outline" id="btnLogToday">✎ Registrar hoy</button>
     </div>
   </div>
   <div class="card">
-    <div class="week" id="week"></div>
+    <div class="calhead" style="margin-top:0">
+      <button class="navbtn" id="hPrevM">‹</button>
+      <h2 id="hMonthTitle"></h2>
+      <button class="navbtn" id="hNextM">›</button>
+    </div>
+    <div class="grid tint" id="hGrid"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--period)"></i>Menstrual</span>
+      <span><i class="dot" style="background:var(--sage)"></i>Folicular</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Ovulatoria</span>
+      <span><i class="dot" style="background:var(--luteal)"></i>Lútea</span>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--period)"></i>Regla</span>
+      <span><i class="dot" style="border:2px dashed var(--rose)"></i>Prevista</span>
+      <span><i class="dot" style="background:var(--lav)"></i>Ovulación</span>
+      <span><i class="dot" style="border:2px solid var(--lav)"></i>Días fértiles</span>
+    </div>
+    <button class="btn ghost small" style="margin-top:12px" id="hToday">Volver a hoy</button>
   </div>
   <div class="card phasecard" id="phaseCard"></div>
   <div class="card" id="nextCard"></div>
@@ -270,6 +293,7 @@ function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); d.settings = Object.assign({}, DEFAULT.settings, d.settings||{}); d.days = d.days||{}; return d; } }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT));
 }
+function migrate(){ let ch=false; Object.values(DB.days).forEach(r=>{ if(r.sym&&r.sym.includes('Aumento de la libido')){ r.sym=[...new Set(r.sym.map(x=>x==='Aumento de la libido'?'Libido alta':x))]; ch=true; } }); if(ch) persist(); }
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ toast('No se ha podido guardar en el móvil'); } }
 
 /* ============ FECHAS ============ */
@@ -291,16 +315,20 @@ const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;'
 const PHASES = {
   menstrual:{ name:'Fase menstrual', color:'var(--period)', hex:'#c2475e', emoji:'🩸',
     energy:'Energía baja y mirada hacia dentro. Buen momento para escuchar al cuerpo.',
-    work:['Revisar números, planificar el mes y ordenar ideas','Trabajo tranquilo y en solitario: diseño, escritura, administración','Dejar catas, visitas y reuniones largas para más adelante si se puede','Descanso, calor y comida reconfortante'] },
+    work:['Revisar números, planificar el mes y ordenar ideas','Trabajo tranquilo y en solitario: diseño, escritura, administración','Dejar catas, visitas y reuniones largas para más adelante si se puede','Descanso, calor y comida reconfortante'],
+    avoid:['Agendas llenas, eventos largos y muchas horas de pie','Entrenos muy intensos si el cuerpo pide calma','Tomar decisiones grandes con prisa','Exigirte el mismo ritmo que en la fase ovulatoria'] },
   folicular:{ name:'Fase folicular', color:'var(--sage)', hex:'#8fb08a', emoji:'🌱',
     energy:'La energía sube cada día. Cabeza clara y ganas de empezar cosas.',
-    work:['Arrancar proyectos y probar ideas nuevas','Aprender, formarte y preparar propuestas','Crear contenido, diseñar e ilustrar','Planificar campañas y lanzamientos'] },
+    work:['Arrancar proyectos y probar ideas nuevas','Aprender, formarte y preparar propuestas','Crear contenido, diseñar e ilustrar','Planificar campañas y lanzamientos'],
+    avoid:['Llenar la semana de rutina y papeleo','Quedarte sin espacio para crear y probar','Dejar ideas nuevas sin apuntar'] },
   ovulatoria:{ name:'Fase ovulatoria', color:'var(--amber)', hex:'#e6b35a', emoji:'☀️',
     energy:'Pico de energía, comunicación y presencia.',
-    work:['Catas, visitas de enoturismo y eventos','Reuniones comerciales, ventas y negociaciones','Grabar vídeos, directos y fotos para redes','Llamadas pendientes y contactos nuevos'] },
+    work:['Catas, visitas de enoturismo y eventos','Reuniones comerciales, ventas y negociaciones','Grabar vídeos, directos y fotos para redes','Llamadas pendientes y contactos nuevos'],
+    avoid:['Encerrarte en tareas de despacho que puedes hacer otro día','Comprometerte con más cosas de las que caben','Olvidarte de descansar tras días muy sociales'] },
   lutea:{ name:'Fase lútea', color:'var(--luteal)', hex:'#7d84c4', emoji:'🌙',
     energy:'Primero energía constante y foco en el detalle; al final del ciclo baja y pide calma.',
-    work:['Terminar y cerrar tareas abiertas','Papeleo, contabilidad, libros de bodega y revisión','Organizar el almacén, el campo y la logística','En los últimos días: agenda ligera y autocuidado'] }
+    work:['Terminar y cerrar tareas abiertas','Papeleo, contabilidad, libros de bodega y revisión','Organizar el almacén, el campo y la logística','En los últimos días: agenda ligera y autocuidado'],
+    avoid:['Lanzamientos, eventos grandes o negociaciones difíciles al final de la fase','Exceso de azúcar, café y alcohol, que acentúan la hinchazón y el ánimo bajo','Conversaciones delicadas en los días más sensibles','Saltarte comidas o dormir poco'] }
 };
 const FERT = { baja:'Fertilidad baja', media:'Fertilidad media', alta:'Fertilidad alta', pico:'Pico de fertilidad' };
 
@@ -426,28 +454,18 @@ function renderHoy(){
   if(nextC) items.push(['Próxima regla prevista', nextC.start, 'var(--period)']);
   items.sort((a,b)=>a[1]<b[1]?-1:1);
   $('#nextCard').innerHTML = '<h3>Próximamente</h3>' + items.map(([n,d,c]) => `<div class="row between" style="padding:.45rem 0;border-bottom:1px solid var(--line)"><span class="row"><i class="dot" style="background:${c}"></i>${n}</span><span class="muted">${fmt(d)} · en ${diff(t,d)} d</span></div>`).join('') +
-    `<p class="note">Ciclo medio ${MODEL.st.avg} días · regla media ${MODEL.st.pAvg} días</p>`;
+    `<p class="note">Ciclo habitual ${MODEL.st.avg} días · regla habitual ${MODEL.st.pAvg} días</p>`;
   renderWeek();
 }
 function phaseHtml(key, inf){
   const ph = PHASES[key];
   return `<div style="border-color:${ph.hex}"></div><h3>${ph.emoji} ${ph.name}${inf?` <span class="muted small">· ${FERT[inf.fert].toLowerCase()}</span>`:''}</h3>
-  <p style="margin:.2rem 0 .4rem">${ph.energy}</p><div class="muted small">Para tu trabajo estos días:</div><ul>${ph.work.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  <p style="margin:.2rem 0 .4rem">${ph.energy}</p><div class="muted small">✓ Lo que te favorece estos días:</div><ul>${ph.work.map(w=>`<li>${w}</li>`).join('')}</ul>
+  <div class="muted small" style="margin-top:.6rem">✗ Mejor evitar:</div><ul>${ph.avoid.map(w=>`<li>${w}</li>`).join('')}</ul>`;
 }
 function renderWeek(){
-  const t = today(); const d0 = pd(t); const dow = (d0.getDay()+6)%7; const mon = add(t, -dow);
-  const L = ['L','M','X','J','V','S','D']; let h = '';
-  for(let i=0;i<7;i++){ h += `<div class="wd">${L[i]}</div>`; }
-  for(let i=0;i<7;i++){
-    const d = add(mon,i); const inf = info(d); let st = '';
-    if(DB.days[d]?.period) st = 'background:var(--period);color:#fff;font-weight:700';
-    else if(inf?.pred) st = 'border:2px dashed var(--rose)';
-    else if(inf?.ovDay) st = 'background:var(--lav);color:#1e1a1d;font-weight:700';
-    else if(inf?.fertile) st = 'background:rgba(157,151,216,.22)';
-    if(d===t) st += ';outline:3px solid var(--text)';
-    h += `<button style="${st}" onclick="openDay('${d}')">${pd(d).getDate()}</button>`;
-  }
-  $('#week').innerHTML = h;
+  const t = today();
+  renderHomeCal();
   document.querySelector('.phasecard').style.borderLeftColor = (info(t) ? PHASES[info(t).phase].hex : 'var(--rose)');
 }
 $('#btnStart').onclick = () => {
@@ -465,6 +483,17 @@ $('#prevM').onclick = () => { calMonth.m--; if(calMonth.m<0){calMonth.m=11;calMo
 $('#nextM').onclick = () => { calMonth.m++; if(calMonth.m>11){calMonth.m=0;calMonth.y++;} renderCal(); };
 function renderCal(){
   const {y,m} = calMonth; $('#monthTitle').textContent = MES[m]+' de '+y;
+  const sum = gridInto('#calGrid', y, m, false);
+  const rng = a => a.length ? fmt(a[0]) + (a.length>1 ? ' – '+fmt(a[a.length-1]) : '') : '';
+  const lines = [];
+  if(sum.period.length) lines.push(['var(--period)','Regla', rng(sum.period)]);
+  if(sum.pred.length) lines.push(['var(--rose)','Regla prevista', rng(sum.pred)]);
+  if(sum.fert.length) lines.push(['rgba(157,151,216,.7)','Días fértiles', rng(sum.fert)]);
+  if(sum.ov.length) lines.push(['var(--lav)','Ovulación prevista', sum.ov.map(fmt).join(', ')]);
+  $('#monthSummary').innerHTML = lines.length ? '<h3>Este mes</h3>'+lines.map(([c,n,r])=>`<div class="row between" style="padding:.35rem 0"><span class="row"><i class="dot" style="background:${c}"></i>${n}</span><span class="muted">${r}</span></div>`).join('') : '<span class="muted">Sin datos para este mes todavía.</span>';
+}
+const hexA = (h,a) => { const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; };
+function gridInto(sel, y, m, tint){
   const first = new Date(y,m,1); const offset = (first.getDay()+6)%7; const startD = ds(new Date(y,m,1-offset));
   const t = today(); let h = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'].map(x=>`<div class="wd">${x}</div>`).join('');
   const sum = {period:[], pred:[], fert:[], ov:[]};
@@ -477,22 +506,23 @@ function renderCal(){
     if(inf?.ovDay && !rec?.period){ cls.push('ov'); if(dd.getMonth()===m) sum.ov.push(d); }
     if(d===t) cls.push('today');
     const hasLog = rec && (rec.sym?.length||rec.mood?.length||rec.notes||rec.temp||rec.sex?.length||rec.mucus||rec.energy||rec.meds);
-    h += `<button class="${cls.join(' ')}" onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf?`<span class="bar" style="background:${PHASES[inf.phase].hex}"></span>`:''}${hasLog?'<span class="log"></span>':''}</button>`;
+    const ph = inf ? PHASES[inf.phase].hex : null;
+    const style = tint && ph ? `style="--ph:${hexA(ph,.32)}"` : '';
+    h += `<button class="${cls.join(' ')}" ${style} onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf&&!tint?`<span class="bar" style="background:${ph}"></span>`:''}${hasLog?'<span class="log"></span>':''}</button>`;
   }
-  $('#calGrid').innerHTML = h;
-  const rng = a => a.length ? fmt(a[0]) + (a.length>1 ? ' – '+fmt(a[a.length-1]) : '') : '';
-  const lines = [];
-  if(sum.period.length) lines.push(['var(--period)','Regla', rng(sum.period)]);
-  if(sum.pred.length) lines.push(['var(--rose)','Regla prevista', rng(sum.pred)]);
-  if(sum.fert.length) lines.push(['rgba(157,151,216,.7)','Días fértiles', rng(sum.fert)]);
-  if(sum.ov.length) lines.push(['var(--lav)','Ovulación prevista', sum.ov.map(fmt).join(', ')]);
-  $('#monthSummary').innerHTML = lines.length ? '<h3>Este mes</h3>'+lines.map(([c,n,r])=>`<div class="row between" style="padding:.35rem 0"><span class="row"><i class="dot" style="background:${c}"></i>${n}</span><span class="muted">${r}</span></div>`).join('') : '<span class="muted">Sin datos para este mes todavía.</span>';
+  $(sel).innerHTML = h;
+  return sum;
 }
+let homeMonth = (()=>{ const d=new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+function renderHomeCal(){ $('#hMonthTitle').textContent = MES[homeMonth.m]+' de '+homeMonth.y; gridInto('#hGrid', homeMonth.y, homeMonth.m, true); }
+$('#hPrevM').onclick = () => { homeMonth.m--; if(homeMonth.m<0){homeMonth.m=11;homeMonth.y--;} renderHomeCal(); };
+$('#hNextM').onclick = () => { homeMonth.m++; if(homeMonth.m>11){homeMonth.m=0;homeMonth.y++;} renderHomeCal(); };
+$('#hToday').onclick = () => { const d=new Date(); homeMonth={y:d.getFullYear(), m:d.getMonth()}; renderHomeCal(); };
 
 /* ============ REGISTRO DEL DÍA ============ */
 const OPTS = {
   flow:[['manchado','Manchado'],['ligero','Ligero'],['medio','Medio'],['abundante','Abundante']],
-  sym:['Calambres abdominales','Dolor de espalda','Dolor de cabeza','Migraña','Pechos doloridos','Sensibilidad en los pechos','Hinchazón','Fatiga','Acné','Antojos','Hambre','Náuseas','Diarrea','Estreñimiento','Gases','Insomnio','Mareo','Dolor ovulatorio','Dolor articular','Piel grasa','Piel seca','Sofocos','Erupciones','Manchado','Aumento de la libido','Libido baja'],
+  sym:['Calambres abdominales','Dolor de espalda','Dolor de cabeza','Migraña','Pechos doloridos','Sensibilidad en los pechos','Hinchazón','Fatiga','Acné','Antojos','Hambre','Náuseas','Diarrea','Estreñimiento','Gases','Insomnio','Mareo','Dolor ovulatorio','Dolor articular','Piel grasa','Piel seca','Sofocos','Erupciones','Manchado','Libido alta','Libido baja'],
   mood:['Normal','Feliz','Con energía','Tranquila','Creativa','Segura','Sociable','Dormilona','Estresada','Exhausta','Emotiva','Sensible','Tensa','Irritable','Ansiosa','Impaciente','Triste','Deprimida','Apática'],
   sex:['Relaciones sexuales','Sexo sin protección','Sexo con protección','Masturbación','Besos','Sin actividad'],
   mucus:[['seco','Seco'],['pegajoso','Pegajoso'],['cremoso','Cremoso'],['acuoso','Acuoso'],['clara','Clara de huevo']],
@@ -697,7 +727,7 @@ function parseImport(text, name){
   return dedupe(out);
 }
 /* Formato de la app anterior (cyclesData / dayEntries) */
-const OLD_SYM = {btenderness:'Pechos doloridos',acramps:'Calambres abdominales',fatigue:'Fatiga',bloating:'Hinchazón',backaches:'Dolor de espalda',bsensitivity:'Sensibilidad en los pechos',ilibido:'Aumento de la libido',dlibido:'Libido baja',spotting:'Manchado',rashes:'Erupciones',headaches:'Dolor de cabeza',migraine:'Migraña',acne:'Acné',cravings:'Antojos',nausea:'Náuseas',diarrhea:'Diarrea',constipation:'Estreñimiento',insomnia:'Insomnio',dizziness:'Mareo',ovulationpain:'Dolor ovulatorio',hotflashes:'Sofocos',jointpain:'Dolor articular',oilyskin:'Piel grasa',dryskin:'Piel seca',gas:'Gases',hunger:'Hambre'};
+const OLD_SYM = {btenderness:'Pechos doloridos',acramps:'Calambres abdominales',fatigue:'Fatiga',bloating:'Hinchazón',backaches:'Dolor de espalda',bsensitivity:'Sensibilidad en los pechos',ilibido:'Libido alta',dlibido:'Libido baja',spotting:'Manchado',rashes:'Erupciones',headaches:'Dolor de cabeza',migraine:'Migraña',acne:'Acné',cravings:'Antojos',nausea:'Náuseas',diarrhea:'Diarrea',constipation:'Estreñimiento',insomnia:'Insomnio',dizziness:'Mareo',ovulationpain:'Dolor ovulatorio',hotflashes:'Sofocos',jointpain:'Dolor articular',oilyskin:'Piel grasa',dryskin:'Piel seca',gas:'Gases',hunger:'Hambre'};
 const OLD_MOOD = {normal:'Normal',sleepy:'Dormilona',happy:'Feliz',excited:'Con energía',peaceful:'Tranquila',relaxed:'Tranquila',confident:'Segura',assertive:'Segura',stressed:'Estresada',exhausted:'Exhausta',emotional:'Emotiva',tense:'Tensa',angry:'Irritable',grumpy:'Irritable',cranky:'Irritable',frustrated:'Irritable',anxious:'Ansiosa',worried:'Ansiosa',panicky:'Ansiosa',impatient:'Impaciente',sad:'Triste',lonely:'Triste',depressed:'Deprimida',indifferent:'Apática',bored:'Apática',insecure:'Sensible'};
 const OLD_FLOW = {'1':'ligero','2':'medio','3':'abundante'};
 function oldDate(n){ const s=String(n); return /^\d{8}$/.test(s) ? s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8) : normDate(n); }
@@ -781,7 +811,7 @@ function buildEvents(){
   const ev = [];
   const mk = (title, start, days, colorId, desc, rem) => ({ summary:title, start:{date:start}, end:{date:add(start,days)}, colorId:String(colorId), transparency:'transparent', description:desc,
     extendedProperties:{private:{ciclo:'1'}}, reminders: rem ? {useDefault:false, overrides:[{method:'popup', minutes:rem}]} : {useDefault:false, overrides:[]} });
-  const tips = k => `${PHASES[k].energy}\n\nPara el trabajo:\n• ${PHASES[k].work.join('\n• ')}\n\nPredicción estimada por la app Ciclo. No sirve como método anticonceptivo.`;
+  const tips = k => `${PHASES[k].energy}\n\nTe favorece:\n• ${PHASES[k].work.join('\n• ')}\n\nMejor evitar:\n• ${PHASES[k].avoid.join('\n• ')}\n\nPredicción estimada por la app Ciclo. No sirve como método anticonceptivo.`;
   for(const c of m.cycles){
     const end = add(c.start, c.len);
     if(end < from) continue;
@@ -871,6 +901,7 @@ $('#btnRestore').onclick = restoreDrive;
 
 /* ============ ARRANQUE ============ */
 window.openDay = openDay; window.syncCalendar = syncCalendar;
+migrate();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
