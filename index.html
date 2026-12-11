@@ -3,124 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e1a1d">
+<meta name="theme-color" content="#ff9cc8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ciclo">
 <title>Ciclo</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#1e1a1d; --card:#2a2428; --card2:#332c31; --line:#41383e;
-  --text:#f4ece7; --muted:#b9aab0; --rose:#d9667f; --period:#c2475e;
-  --lav:#9d97d8; --sage:#8fb08a; --amber:#e6b35a; --peach:#e98d6b; --luteal:#7d84c4;
-  --r:18px;
+  --bg:#fff6ea; --card:#ffffff; --card2:#fff0f6; --line:#1c1220; --ink:#1c1220;
+  --text:#1c1220; --muted:#5b4660; --rose:#ff4f9a; --period:#ff3d8b;
+  --lav:#9b7bff; --sage:#b8ec7a; --amber:#ffe066; --peach:#ffb3c7; --luteal:#c3b1ff;
+  --pink:#ff9cc8; --lime:#c6f36b; --lila:#d9c9ff;
+  --r:22px; --shadow:5px 5px 0 var(--ink);
+  --blob:30px 38px 26px 40px / 36px 26px 40px 30px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.45}
-body{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:500;margin:0}
-h2{font-size:1.35rem;margin:0 0 .7rem}
-h3{font-size:1.1rem;margin:0 0 .5rem}
+html,body{margin:0;color:var(--text);font-family:"Nunito",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.45;font-weight:700}
+body{padding-bottom:calc(170px + env(safe-area-inset-bottom));
+  background-color:var(--bg);
+  background-image:linear-gradient(rgba(28,18,32,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(28,18,32,.07) 1px,transparent 1px);
+  background-size:26px 26px}
+h1,h2,h3{font-family:"Bagel Fat One","Nunito",sans-serif;font-weight:400;margin:0;letter-spacing:.3px}
+h2{font-size:1.6rem;margin:0 0 .7rem;color:#3b1fd1}
+h3{font-size:1.25rem;margin:0 0 .6rem}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-input,textarea,select{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;width:100%}
+input,textarea,select{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:.7rem .8rem;width:100%}
 textarea{min-height:90px;resize:vertical}
 .wrap{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
-.card{background:var(--card);border-radius:var(--r);padding:18px;margin:14px 0}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:18px 0}
 .muted{color:var(--muted)}
-.small{font-size:.86rem}
+.small{font-size:.9rem}
 .row{display:flex;gap:10px;align-items:center}
 .between{justify-content:space-between}
-.btn{background:var(--rose);color:#fff;border-radius:999px;padding:.75rem 1.2rem;font-weight:600;font-size:1rem}
-.btn.ghost{background:var(--card2);color:var(--text)}
-.btn.outline{background:transparent;color:var(--amber);border:2px solid var(--amber)}
-.btn.small{padding:.5rem .9rem;font-size:.9rem}
+.btn{position:relative;background:var(--rose);color:#fff;border:3px solid var(--ink);border-radius:var(--blob);box-shadow:4px 4px 0 var(--ink);padding:.8rem 1.4rem;font-weight:900;font-size:1.05rem;transition:transform .1s, box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn::after{content:"✦";position:absolute;top:-12px;right:-6px;font-size:1.1rem;color:var(--ink)}
+.btn.ghost{background:var(--lila);color:var(--ink)}
+.btn.ghost::after,.btn.small::after{display:none}
+.btn.outline{background:var(--lime);color:var(--ink)}
+.btn.small{padding:.55rem 1rem;font-size:.95rem}
 .btn:disabled{opacity:.5}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
 .view{display:none}.view.on{display:block}
 
 /* Hoy */
 .hero{text-align:center;padding:10px 0 4px}
-.ring{width:250px;height:250px;margin:6px auto 0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:10px solid var(--rose);background:radial-gradient(circle at 50% 40%,#3a2f36,#231e22)}
-.ring .big{font-family:Georgia,serif;font-size:4.2rem;line-height:1}
-.ring .lbl{font-size:1.05rem;color:var(--muted);margin-top:4px;padding:0 20px}
-.chips-info{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
-.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:.35rem .8rem;background:var(--card2);font-size:.92rem}
-.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}
-.week .wd{font-size:.75rem;color:var(--muted)}
-.week button{border-radius:14px;padding:6px 0;font-size:1.05rem}
-.phasecard{border-left:6px solid var(--rose)}
-.phasecard ul{margin:.4rem 0 0;padding-left:1.1rem}
-.phasecard li{margin:.25rem 0}
+.ring{width:250px;height:250px;margin:10px auto 0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:12px solid var(--rose);background:#fff;box-shadow:0 0 0 4px var(--ink),7px 7px 0 4px var(--ink);position:relative}
+.ring::before{content:"✦";position:absolute;top:-6px;left:4px;font-size:2rem}
+.ring::after{content:"✧";position:absolute;bottom:2px;right:0;font-size:1.6rem}
+.ring .big{font-family:"Bagel Fat One",sans-serif;font-size:4.6rem;line-height:1;color:var(--ink)}
+.ring .lbl{font-size:1.05rem;color:var(--ink);font-weight:800;margin-top:4px;padding:0 22px}
+.chips-info{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:.4rem .9rem;background:#fff;border:2.5px solid var(--ink);font-size:.95rem;font-weight:800}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;border:2px solid var(--ink)}
+.phasecard{border-width:3px}
+.phasecard ul{margin:.3rem 0 0;padding-left:1.2rem}
+.phasecard li{margin:.35rem 0;font-weight:700;font-size:1.02rem}
+.tag{display:inline-block;font-family:"Bagel Fat One",sans-serif;font-size:1.05rem;padding:.25rem .9rem;border:3px solid var(--ink);border-radius:var(--blob);box-shadow:3px 3px 0 var(--ink);margin:.9rem 0 .3rem}
+.tag.si{background:var(--lime)}
+.tag.no{background:var(--pink)}
+.energy-txt{font-size:1.08rem;font-weight:800;margin:.3rem 0 .2rem}
 
 /* Calendario */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
-.calhead h2{margin:0;color:var(--rose)}.calhead h2::first-letter{text-transform:uppercase}
-.navbtn{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:1.4rem}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calhead h2{margin:0;font-size:1.4rem;white-space:nowrap;color:var(--rose);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.calhead h2::first-letter{text-transform:uppercase}
+.navbtn{width:46px;height:46px;border-radius:50%;background:var(--amber);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:1.5rem;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cell .num{max-width:100%}
-.grid .wd{text-align:center;font-size:.75rem;color:var(--muted);padding-bottom:4px}
-.cell{position:relative;aspect-ratio:1/1.12;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.05rem;background:transparent}
+.grid .wd{text-align:center;font-size:.78rem;font-weight:900;color:var(--ink);padding-bottom:4px}
+.cell{position:relative;aspect-ratio:1/1.1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;background:transparent}
 .cell.out{opacity:.35}
 .cell .num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.cell.period .num{background:var(--period);color:#fff;font-weight:700}
-.cell.pred .num{border:2px dashed var(--rose)}
-.cell.fert{background:rgba(157,151,216,.16)}
-.cell.ov .num{background:var(--lav);color:#1e1a1d;font-weight:700}
-.cell.today .num{outline:3px solid var(--text);outline-offset:1px}
-.cell .bar{position:absolute;bottom:4px;left:18%;right:18%;height:4px;border-radius:3px}
-.cell .log{position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
-.grid.tint .cell{background:var(--ph,transparent)}
-.grid.tint .cell.fert .num{box-shadow:inset 0 0 0 2px var(--lav)}
+.cell.period .num{background:var(--period);color:#fff;border:2.5px solid var(--ink);font-weight:900}
+.cell.pred .num{border:2.5px dashed var(--period)}
+.cell.fert{background:rgba(155,123,255,.14)}
+.cell.ov .num{background:var(--lav);color:#fff;border:2.5px solid var(--ink);font-weight:900}
+.cell.today .num{outline:3px solid var(--ink);outline-offset:2px}
+.cell .bar{position:absolute;bottom:4px;left:18%;right:18%;height:6px;border-radius:3px;border:1.5px solid var(--ink)}
+.cell .log{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--amber);border:2px solid var(--ink)}
+.grid.tint .cell{background:var(--ph,transparent);border:2px solid rgba(28,18,32,.12)}
+.grid.tint .cell.fert .num{box-shadow:inset 0 0 0 3px var(--lav)}
 .grid.tint .cell.ov .num,.grid.tint .cell.period .num{box-shadow:none}
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;color:var(--muted);margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.88rem;font-weight:800;color:var(--ink);margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 
 /* Registro */
-.sheet{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;display:none;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;z-index:50;overflow-y:auto;display:none;padding-bottom:calc(40px + env(safe-area-inset-bottom));background-color:var(--bg);background-image:linear-gradient(rgba(28,18,32,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(28,18,32,.07) 1px,transparent 1px);background-size:26px 26px}
 .sheet.on{display:block}
-.sheethead{position:sticky;top:0;background:var(--bg);z-index:2;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.sheethead h2{margin:0;font-size:1.25rem;text-align:center;flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);border-radius:999px;padding:.5rem .85rem;font-size:.95rem;background:var(--card2)}
-.chip.on{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:600}
-.chip.on.lav{background:var(--lav);border-color:var(--lav);color:#1e1a1d}
-.chip.on.sage{background:var(--sage);border-color:var(--sage);color:#1e1a1d}
-.chip.on.amber{background:var(--amber);border-color:var(--amber);color:#1e1a1d}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.4rem 0}
-.switch{width:58px;height:34px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s}
-.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on{background:var(--period)}
+.sheethead{position:sticky;top:0;background:var(--pink);z-index:2;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--ink)}
+.sheethead h2{margin:0;font-size:1.3rem;text-align:center;flex:1;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:2.5px solid var(--ink);border-radius:var(--blob);padding:.5rem .9rem;font-size:.95rem;font-weight:800;background:#fff}
+.chip.on{background:var(--rose);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.chip.on.lav{background:var(--lav);color:#fff}
+.chip.on.sage{background:var(--lime);color:var(--ink)}
+.chip.on.amber{background:var(--amber);color:var(--ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.4rem 0;font-weight:800}
+.switch{width:62px;height:36px;border-radius:999px;background:#eee3f3;border:3px solid var(--ink);position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);transition:.2s}
+.switch.on{background:var(--rose)}
 .switch.on::after{left:28px}
 .energy{display:flex;gap:8px}
-.energy button{flex:1;border-radius:12px;background:var(--card2);padding:.6rem 0;font-size:1.1rem;border:1.5px solid var(--line)}
-.energy button.on{background:var(--amber);color:#1e1a1d;border-color:var(--amber);font-weight:700}
+.energy button{flex:1;border-radius:var(--blob);background:#fff;padding:.6rem 0;font-size:1.15rem;font-weight:900;border:2.5px solid var(--ink)}
+.energy button.on{background:var(--amber);box-shadow:3px 3px 0 var(--ink)}
 
 /* Estadísticas */
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card2);border-radius:14px;padding:14px}
-.stat .v{font-family:Georgia,serif;font-size:2rem;line-height:1.1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:14px}
+.stat:nth-child(1){background:var(--pink)}.stat:nth-child(2){background:var(--lila)}.stat:nth-child(3){background:var(--lime)}.stat:nth-child(4){background:var(--amber)}
+.stat .v{font-family:"Bagel Fat One",sans-serif;font-size:2rem;line-height:1.1}
 .hist{margin-top:6px}
-.hist .h{padding:12px 0;border-bottom:1px solid var(--line)}
+.hist .h{padding:12px 0;border-bottom:2px dashed var(--ink)}
 .hist .h:last-child{border:0}
 .bars{display:flex;gap:3px;margin:8px 0 6px;flex-wrap:wrap}
-.bars i{width:9px;height:24px;border-radius:5px;background:#4a4148;display:block}
-.bars i.p{background:var(--period)}.bars i.f{background:#5c5878}.bars i.o{background:var(--lav)}
-svg text{fill:var(--muted);font-size:22px;font-family:inherit}
+.bars i{width:10px;height:24px;border-radius:5px;background:#f1e6f4;border:1.5px solid var(--ink);display:block}
+.bars i.p{background:var(--period)}.bars i.f{background:var(--lila)}.bars i.o{background:var(--lav)}
+svg text{fill:var(--ink);font-size:22px;font-weight:800;font-family:inherit}
 
 /* Nav */
-nav{position:fixed;left:0;right:0;bottom:0;background:#171416;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
-nav button{display:flex;flex-direction:column;align-items:center;font-size:.78rem;color:var(--muted);gap:2px;min-width:64px}
-nav button .ic{font-size:1.45rem;line-height:1}
-nav button.on{color:var(--rose)}
-.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;background:var(--rose);color:#fff;font-size:2rem;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:41}
-.toast{position:fixed;left:50%;bottom:calc(160px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f4ece7;color:#1e1a1d;padding:.7rem 1.1rem;border-radius:14px;z-index:99;font-size:.95rem;max-width:90%;text-align:center;display:none}
-.banner{background:#3b2a33;border:1px solid var(--rose);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.note{font-size:.82rem;color:var(--muted);margin-top:10px}
-label.f{display:block;margin:.8rem 0 .35rem;color:var(--muted);font-size:.92rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--ink);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:.8rem;font-weight:900;color:var(--ink);gap:2px;min-width:68px;padding:4px 8px;border-radius:var(--blob);border:2.5px solid transparent}
+nav button .ic{font-size:1.4rem;line-height:1}
+nav button.on{background:var(--pink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.fab{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:78px;height:78px;z-index:41;filter:drop-shadow(4px 4px 0 var(--ink))}
+.fab span{position:absolute;inset:0;background:var(--rose);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2rem;font-weight:900;padding-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--amber);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:.7rem 1.1rem;border-radius:var(--blob);z-index:99;font-size:.98rem;font-weight:800;max-width:90%;text-align:center;display:none}
+.banner{background:var(--amber);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:800}
+.note{font-size:.88rem;color:var(--muted);margin-top:10px;font-weight:700}
+label.f{display:block;margin:.8rem 0 .35rem;color:var(--ink);font-size:.95rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -172,7 +188,7 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--muted);font-size:.92rem}
   <div class="legend">
     <span><i class="dot" style="background:var(--period)"></i>Regla</span>
     <span><i class="dot" style="border:2px dashed var(--rose)"></i>Regla prevista</span>
-    <span><i class="dot" style="background:rgba(157,151,216,.5)"></i>Días fértiles</span>
+    <span><i class="dot" style="background:rgba(155,123,255,.35)"></i>Días fértiles</span>
     <span><i class="dot" style="background:var(--lav)"></i>Ovulación</span>
     <span><i class="dot" style="background:var(--amber)"></i>Con registro</span>
   </div>
@@ -245,7 +261,7 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--muted);font-size:.92rem}
     <h3>Tus datos</h3>
     <div class="btns">
       <button class="btn ghost small" id="btnExport">Descargar copia (.json)</button>
-      <button class="btn ghost small" id="btnWipe" style="color:#ff9aa9">Borrar todo</button>
+      <button class="btn ghost small" id="btnWipe" style="background:#fff;color:#d1004f">Borrar todo</button>
     </div>
     <p class="note">Tus datos se guardan en este móvil y, si lo activas, en una carpeta oculta de tu Google Drive que solo ve esta app. Las predicciones son estimaciones y no sirven como método anticonceptivo.</p>
   </div>
@@ -262,7 +278,7 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--muted);font-size:.92rem}
   <div class="wrap"><button class="btn" style="width:100%" id="dClose">Listo</button></div>
 </div>
 
-<button class="fab" id="fab" aria-label="Registrar">+</button>
+<button class="fab" id="fab" aria-label="Registrar"><span>+</span></button>
 <nav>
   <button data-v="hoy" class="on"><span class="ic">◐</span>Hoy</button>
   <button data-v="cal"><span class="ic">▦</span>Calendario</button>
@@ -313,19 +329,19 @@ const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;'
 
 /* ============ FASES ============ */
 const PHASES = {
-  menstrual:{ name:'Fase menstrual', color:'var(--period)', hex:'#c2475e', emoji:'🩸',
+  menstrual:{ name:'Fase menstrual', color:'var(--period)', hex:'#ff6fa8', emoji:'🩸',
     energy:'Energía baja y mirada hacia dentro. Buen momento para escuchar al cuerpo.',
     work:['Revisar números, planificar el mes y ordenar ideas','Trabajo tranquilo y en solitario: diseño, escritura, administración','Dejar catas, visitas y reuniones largas para más adelante si se puede','Descanso, calor y comida reconfortante'],
     avoid:['Agendas llenas, eventos largos y muchas horas de pie','Entrenos muy intensos si el cuerpo pide calma','Tomar decisiones grandes con prisa','Exigirte el mismo ritmo que en la fase ovulatoria'] },
-  folicular:{ name:'Fase folicular', color:'var(--sage)', hex:'#8fb08a', emoji:'🌱',
+  folicular:{ name:'Fase folicular', color:'var(--sage)', hex:'#b8ec7a', emoji:'🌱',
     energy:'La energía sube cada día. Cabeza clara y ganas de empezar cosas.',
     work:['Arrancar proyectos y probar ideas nuevas','Aprender, formarte y preparar propuestas','Crear contenido, diseñar e ilustrar','Planificar campañas y lanzamientos'],
     avoid:['Llenar la semana de rutina y papeleo','Quedarte sin espacio para crear y probar','Dejar ideas nuevas sin apuntar'] },
-  ovulatoria:{ name:'Fase ovulatoria', color:'var(--amber)', hex:'#e6b35a', emoji:'☀️',
+  ovulatoria:{ name:'Fase ovulatoria', color:'var(--amber)', hex:'#ffd84d', emoji:'☀️',
     energy:'Pico de energía, comunicación y presencia.',
     work:['Catas, visitas de enoturismo y eventos','Reuniones comerciales, ventas y negociaciones','Grabar vídeos, directos y fotos para redes','Llamadas pendientes y contactos nuevos'],
     avoid:['Encerrarte en tareas de despacho que puedes hacer otro día','Comprometerte con más cosas de las que caben','Olvidarte de descansar tras días muy sociales'] },
-  lutea:{ name:'Fase lútea', color:'var(--luteal)', hex:'#7d84c4', emoji:'🌙',
+  lutea:{ name:'Fase lútea', color:'var(--luteal)', hex:'#b9a3ff', emoji:'🌙',
     energy:'Primero energía constante y foco en el detalle; al final del ciclo baja y pide calma.',
     work:['Terminar y cerrar tareas abiertas','Papeleo, contabilidad, libros de bodega y revisión','Organizar el almacén, el campo y la logística','En los últimos días: agenda ligera y autocuidado'],
     avoid:['Lanzamientos, eventos grandes o negociaciones difíciles al final de la fase','Exceso de azúcar, café y alcohol, que acentúan la hinchazón y el ánimo bajo','Conversaciones delicadas en los días más sensibles','Saltarte comidas o dormir poco'] }
@@ -443,7 +459,7 @@ function renderHoy(){
     $('#todayChips').innerHTML =
       `<span class="pill">Día ${inf.cycleDay} del ciclo</span>`+
       `<span class="pill"><i class="dot" style="background:${ph.hex}"></i>${ph.name.replace('Fase ','')}</span>`+
-      `<span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#5a5057'}"></i>${FERT[inf.fert]}</span>`;
+      `<span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span>`;
     $('#phaseCard').innerHTML = phaseHtml(inf.phase, inf);
   }
   // próximos hitos
@@ -459,14 +475,15 @@ function renderHoy(){
 }
 function phaseHtml(key, inf){
   const ph = PHASES[key];
-  return `<div style="border-color:${ph.hex}"></div><h3>${ph.emoji} ${ph.name}${inf?` <span class="muted small">· ${FERT[inf.fert].toLowerCase()}</span>`:''}</h3>
-  <p style="margin:.2rem 0 .4rem">${ph.energy}</p><div class="muted small">✓ Lo que te favorece estos días:</div><ul>${ph.work.map(w=>`<li>${w}</li>`).join('')}</ul>
-  <div class="muted small" style="margin-top:.6rem">✗ Mejor evitar:</div><ul>${ph.avoid.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  return `<h3>${ph.emoji} ${ph.name}${inf?` <span class="small" style="font-family:Nunito,sans-serif;font-weight:800">· ${FERT[inf.fert].toLowerCase()}</span>`:''}</h3>
+  <p class="energy-txt">${ph.energy}</p>
+  <span class="tag si">✦ Te favorece</span><ul>${ph.work.map(w=>`<li>${w}</li>`).join('')}</ul>
+  <span class="tag no">✕ Mejor evitar</span><ul>${ph.avoid.map(w=>`<li>${w}</li>`).join('')}</ul>`;
 }
 function renderWeek(){
   const t = today();
   renderHomeCal();
-  document.querySelector('.phasecard').style.borderLeftColor = (info(t) ? PHASES[info(t).phase].hex : 'var(--rose)');
+  document.querySelector('.phasecard').style.background = (info(t) ? hexA(PHASES[info(t).phase].hex,.2) : '#fff');
 }
 $('#btnStart').onclick = () => {
   const t = today();
@@ -488,7 +505,7 @@ function renderCal(){
   const lines = [];
   if(sum.period.length) lines.push(['var(--period)','Regla', rng(sum.period)]);
   if(sum.pred.length) lines.push(['var(--rose)','Regla prevista', rng(sum.pred)]);
-  if(sum.fert.length) lines.push(['rgba(157,151,216,.7)','Días fértiles', rng(sum.fert)]);
+  if(sum.fert.length) lines.push(['var(--lav)','Días fértiles', rng(sum.fert)]);
   if(sum.ov.length) lines.push(['var(--lav)','Ovulación prevista', sum.ov.map(fmt).join(', ')]);
   $('#monthSummary').innerHTML = lines.length ? '<h3>Este mes</h3>'+lines.map(([c,n,r])=>`<div class="row between" style="padding:.35rem 0"><span class="row"><i class="dot" style="background:${c}"></i>${n}</span><span class="muted">${r}</span></div>`).join('') : '<span class="muted">Sin datos para este mes todavía.</span>';
 }
@@ -507,7 +524,7 @@ function gridInto(sel, y, m, tint){
     if(d===t) cls.push('today');
     const hasLog = rec && (rec.sym?.length||rec.mood?.length||rec.notes||rec.temp||rec.sex?.length||rec.mucus||rec.energy||rec.meds);
     const ph = inf ? PHASES[inf.phase].hex : null;
-    const style = tint && ph ? `style="--ph:${hexA(ph,.32)}"` : '';
+    const style = tint && ph ? `style="--ph:${hexA(ph,.42)}"` : '';
     h += `<button class="${cls.join(' ')}" ${style} onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf&&!tint?`<span class="bar" style="background:${ph}"></span>`:''}${hasLog?'<span class="log"></span>':''}</button>`;
   }
   $(sel).innerHTML = h;
@@ -555,7 +572,7 @@ function renderDay(){
     ${inf?`<div class="card"><div class="chips-info" style="justify-content:flex-start;margin:0">
       <span class="pill">Día ${inf.cycleDay} del ciclo</span>
       <span class="pill"><i class="dot" style="background:${PHASES[inf.phase].hex}"></i>${PHASES[inf.phase].name}</span>
-      <span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#5a5057'}"></i>${FERT[inf.fert]}</span></div></div>`:''}
+      <span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span></div></div>`:''}
     <div class="card">
       <div class="toggle"><h3 style="margin:0">🩸 Tengo la regla</h3><button class="switch ${r.period?'on':''}" id="swPeriod"></button></div>
       ${r.period?`<label class="f">Flujo</label>${chips('flow',OPTS.flow,false)}`:''}
@@ -600,8 +617,8 @@ function renderStats(){
     const W=600,H=190,pad=26,bw=(W-pad*2)/L.length; const mx=Math.max(40,...L.map(x=>x.len));
     const yv=v=>H-pad-(v/mx)*(H-pad*2);
     let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
-    L.forEach((x,i)=>{ const ok=x.len>=18&&x.len<=50; svg+=`<rect x="${pad+i*bw+bw*.18}" y="${yv(x.len)}" width="${bw*.64}" height="${H-pad-yv(x.len)}" rx="6" fill="${ok?'#d9667f':'#5a5057'}"/><text x="${pad+i*bw+bw/2}" y="${yv(x.len)-6}" text-anchor="middle">${x.len}</text><text x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${MESC[pd(x.start).getMonth()]}</text>`; });
-    svg+=`<line x1="${pad}" x2="${W-pad}" y1="${yv(st.avg)}" y2="${yv(st.avg)}" stroke="#f4ece7" stroke-dasharray="5 5" opacity=".6"/></svg>`;
+    L.forEach((x,i)=>{ const ok=x.len>=18&&x.len<=50; svg+=`<rect x="${pad+i*bw+bw*.18}" y="${yv(x.len)}" width="${bw*.64}" height="${H-pad-yv(x.len)}" rx="6" fill="${ok?'#ff9cc8':'#e8dcef'}" stroke="#1c1220" stroke-width="3"/><text x="${pad+i*bw+bw/2}" y="${yv(x.len)-6}" text-anchor="middle">${x.len}</text><text x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${MESC[pd(x.start).getMonth()]}</text>`; });
+    svg+=`<line x1="${pad}" x2="${W-pad}" y1="${yv(st.avg)}" y2="${yv(st.avg)}" stroke="#3b1fd1" stroke-width="3" stroke-dasharray="8 6"/></svg>`;
     $('#lenChart').innerHTML = svg + `<p class="note">Línea discontinua: tu media (${st.avg} días). En gris, ciclos fuera de lo habitual que no cuentan para la media.</p>`;
   } else $('#lenChart').innerHTML = '<span class="muted">Necesito al menos dos reglas registradas.</span>';
   // temperatura
@@ -610,9 +627,9 @@ function renderStats(){
   if(pts.length>=2){
     const W=600,H=190,pad=30; const tv=pts.map(p=>p[1]); const lo=Math.min(...tv)-.1, hi=Math.max(...tv)+.1; const n=cur.len;
     const xv=i=>pad+(i-1)/(n-1)*(W-pad*2), yv=v=>H-pad-(v-lo)/(hi-lo)*(H-pad*2);
-    let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%"><rect x="${xv(cur.ov-4)}" y="${pad/2}" width="${xv(cur.ov+2)-xv(cur.ov-4)}" height="${H-pad*1.5}" fill="rgba(157,151,216,.15)"/>`;
-    svg+=`<polyline fill="none" stroke="#e6b35a" stroke-width="3" points="${pts.map(p=>xv(p[0])+','+yv(p[1])).join(' ')}"/>`;
-    pts.forEach(p=>svg+=`<circle cx="${xv(p[0])}" cy="${yv(p[1])}" r="4" fill="#e6b35a"/>`);
+    let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%"><rect x="${xv(cur.ov-4)}" y="${pad/2}" width="${xv(cur.ov+2)-xv(cur.ov-4)}" height="${H-pad*1.5}" fill="rgba(155,123,255,.18)"/>`;
+    svg+=`<polyline fill="none" stroke="#ff4f9a" stroke-width="4" points="${pts.map(p=>xv(p[0])+','+yv(p[1])).join(' ')}"/>`;
+    pts.forEach(p=>svg+=`<circle cx="${xv(p[0])}" cy="${yv(p[1])}" r="6" fill="#ffe066" stroke="#1c1220" stroke-width="2.5"/>`);
     svg+=`<text x="4" y="${yv(hi)+4}">${hi.toFixed(1)}</text><text x="4" y="${yv(lo)+4}">${lo.toFixed(1)}</text></svg>`;
     $('#bbtChart').innerHTML = svg+'<p class="note">Una subida sostenida de unas décimas tras la zona sombreada suele confirmar que ya has ovulado.</p>';
   } else $('#bbtChart').innerHTML = '<span class="muted">Apunta tu temperatura al despertar, antes de levantarte, y aquí verás la curva.</span>';
