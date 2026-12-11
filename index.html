@@ -71,7 +71,7 @@ textarea{min-height:90px;resize:vertical}
 
 /* Calendario */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
-.calhead h2{margin:0;font-size:1.4rem;white-space:nowrap;color:var(--rose);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.calhead h2{margin:0;font-size:1.45rem;white-space:nowrap;color:var(--ink);text-shadow:2px 2px 0 var(--pink)}
 .calhead h2::first-letter{text-transform:uppercase}
 .navbtn{width:46px;height:46px;border-radius:50%;background:var(--amber);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:1.5rem;font-weight:900}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -137,12 +137,39 @@ nav button.on{background:var(--pink);border-color:var(--ink);box-shadow:3px 3px 
 .banner{background:var(--amber);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:800}
 .note{font-size:.88rem;color:var(--muted);margin-top:10px;font-weight:700}
 label.f{display:block;margin:.8rem 0 .35rem;color:var(--ink);font-size:.95rem;font-weight:800}
+/* ===== Modo oscuro Y2K ===== */
+body.dark{--bg:#22162c;--card:#2f2139;--card2:#3b2a47;--text:#fff1f8;--muted:#e2cfe6;--ink:#0b0610;
+  background-image:linear-gradient(rgba(255,156,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,156,200,.09) 1px,transparent 1px)}
+body.dark .sheet{background-color:var(--bg);background-image:linear-gradient(rgba(255,156,200,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,156,200,.09) 1px,transparent 1px)}
+body.dark h2{color:var(--pink)}
+body.dark .sheethead h2{color:#1c1220}
+body.dark .calhead h2{color:var(--text);text-shadow:2px 2px 0 var(--rose)}
+body.dark .ring{background:var(--card)}
+body.dark .ring .big,body.dark .ring .lbl,body.dark .ring::before,body.dark .ring::after{color:var(--text)}
+body.dark .pill,body.dark .chip,body.dark .energy button,body.dark input,body.dark textarea,body.dark select{background:var(--card2);color:var(--text)}
+body.dark .chip.on{background:var(--rose);color:#fff}
+body.dark .chip.on.amber,body.dark .chip.on.sage{color:#1c1220}
+body.dark .energy button.on{background:var(--amber);color:#1c1220}
+body.dark .grid .wd,body.dark .legend,body.dark label.f,body.dark nav button,body.dark svg text{color:var(--text);fill:var(--text)}
+body.dark .cell.today .num{outline-color:#fff}
+body.dark .cell.pred .num{border-color:var(--pink)}
+body.dark .grid.tint .cell{border-color:rgba(255,255,255,.08)}
+body.dark nav{background:#170f1d}
+body.dark nav button.on{color:#1c1220}
+body.dark .stat,body.dark .banner,body.dark .tag{color:#1c1220}
+body.dark .stat .muted{color:#4a3550}
+body.dark .switch{background:#4a3856}
+body.dark .bars i{background:#4a3856}
+body.dark .hist .h{border-bottom-color:rgba(255,255,255,.35)}
+body.dark .btn::after{color:var(--amber)}
+body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
 </style>
 </head>
 <body>
 
 <!-- HOY -->
 <section id="v-hoy" class="view on"><div class="wrap">
+  <div class="row" style="justify-content:flex-end"><button class="navbtn" id="btnTheme" aria-label="Cambiar modo claro u oscuro" style="background:var(--lila)">◐</button></div>
   <div id="syncBanner"></div>
   <div class="hero">
     <div class="ring" id="ring"><div class="big" id="ringBig">–</div><div class="lbl" id="ringLbl">Añade tu historial para empezar</div></div>
@@ -226,7 +253,7 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--ink);font-size:.95rem;fo
       <button class="btn ghost small" id="btnBackup">Guardar copia en Drive</button>
       <button class="btn ghost small" id="btnRestore">Recuperar copia de Drive</button>
     </div>
-    <div class="toggle" style="margin-top:12px"><span>Sincronizar sola al guardar cambios de regla</span><button class="switch" data-set="autoSync"></button></div>
+    <div class="toggle" style="margin-top:12px"><span>Guardar sola en Google al hacer cambios</span><button class="switch" data-set="autoSync"></button></div>
     <div class="toggle"><span>Fases y fertilidad en el calendario</span><button class="switch" data-set="calPhases"></button></div>
     <label class="f">Meses a mostrar por delante</label>
     <select id="monthsAhead"><option>3</option><option>6</option><option>9</option><option>12</option></select>
@@ -244,6 +271,11 @@ label.f{display:block;margin:.8rem 0 .35rem;color:var(--ink);font-size:.95rem;fo
     <h3 style="margin-top:18px">Añadir una regla pasada a mano</h3>
     <div class="row"><div style="flex:1"><label class="f">Inicio</label><input type="date" id="pStart"></div><div style="flex:1"><label class="f">Fin</label><input type="date" id="pEnd"></div></div>
     <button class="btn ghost small" id="btnAddPeriod" style="margin-top:10px">Añadir</button>
+  </div>
+
+  <div class="card">
+    <h3>Apariencia</h3>
+    <select id="theme"><option value="oscuro">🌙 Oscuro</option><option value="claro">☀️ Claro</option><option value="auto">✨ Automático (como el móvil)</option></select>
   </div>
 
   <div class="card">
@@ -302,7 +334,7 @@ const KEY = 'ciclo-ro-v1';
 /* ============ DATOS ============ */
 const DEFAULT = {
   days: {},  // 'YYYY-MM-DD': {period, flow, sym:[], mood:[], sex:[], mucus, energy, temp, lh, pill, meds, notes}
-  settings: { defCycle:28, defPeriod:5, luteal:14, autoSync:true, calPhases:true, monthsAhead:6, remDays:2, pill:false, clientId:'', calId:'', backupId:'', connected:false, lastSync:'', pending:false }
+  settings: { defCycle:28, defPeriod:5, luteal:14, autoSync:true, calPhases:true, monthsAhead:6, remDays:2, pill:false, clientId:'', calId:'', backupId:'', connected:false, lastSync:'', pending:false, bkPending:false, lastBackup:'', theme:'oscuro' }
 };
 let DB = load();
 function load(){
@@ -489,7 +521,7 @@ $('#btnStart').onclick = () => {
   const t = today();
   if(DB.days[t]?.period){ openDay(t); return; }
   setDay(t, {period:true, flow: DB.days[t]?.flow || 'medio'});
-  periodChanged(); toast('Regla registrada. ¡Cuídate mucho hoy! 🌸'); render();
+  periodChanged(); toast('Regla registrada. ¡Cuídate mucho hoy! 🌸'); render(); autoSaveOnTap();
 };
 $('#btnLogToday').onclick = () => openDay(today());
 $('#fab').onclick = () => openDay(today());
@@ -524,7 +556,7 @@ function gridInto(sel, y, m, tint){
     if(d===t) cls.push('today');
     const hasLog = rec && (rec.sym?.length||rec.mood?.length||rec.notes||rec.temp||rec.sex?.length||rec.mucus||rec.energy||rec.meds);
     const ph = inf ? PHASES[inf.phase].hex : null;
-    const style = tint && ph ? `style="--ph:${hexA(ph,.42)}"` : '';
+    const style = tint && ph ? `style="--ph:${hexA(ph, document.body.classList.contains('dark') ? .5 : .42)}"` : '';
     h += `<button class="${cls.join(' ')}" ${style} onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf&&!tint?`<span class="bar" style="background:${ph}"></span>`:''}${hasLog?'<span class="log"></span>':''}</button>`;
   }
   $(sel).innerHTML = h;
@@ -550,11 +582,11 @@ function getDay(d){ return DB.days[d] || {}; }
 function setDay(d, patch){
   const r = Object.assign({}, DB.days[d]||{}, patch);
   Object.keys(r).forEach(k => { const v=r[k]; if(v===undefined||v===null||v===''||v===false||(Array.isArray(v)&&!v.length)) delete r[k]; });
-  if(Object.keys(r).length) DB.days[d]=r; else delete DB.days[d];
+  r.u = Date.now(); DB.days[d]=r;
   persist(); scheduleBackup();
 }
 function openDay(d){ curDay = d; renderDay(); $('#sheet').classList.add('on'); $('#sheet').scrollTop=0; }
-$('#dClose').onclick = () => { $('#sheet').classList.remove('on'); render(); };
+$('#dClose').onclick = () => { $('#sheet').classList.remove('on'); render(); autoSaveOnTap(); };
 $('#dPrev').onclick = () => { curDay = add(curDay,-1); renderDay(); };
 $('#dNext').onclick = () => { curDay = add(curDay,1); renderDay(); };
 function chips(field, list, multi, colorCls=''){
@@ -618,7 +650,7 @@ function renderStats(){
     const yv=v=>H-pad-(v/mx)*(H-pad*2);
     let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
     L.forEach((x,i)=>{ const ok=x.len>=18&&x.len<=50; svg+=`<rect x="${pad+i*bw+bw*.18}" y="${yv(x.len)}" width="${bw*.64}" height="${H-pad-yv(x.len)}" rx="6" fill="${ok?'#ff9cc8':'#e8dcef'}" stroke="#1c1220" stroke-width="3"/><text x="${pad+i*bw+bw/2}" y="${yv(x.len)-6}" text-anchor="middle">${x.len}</text><text x="${pad+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${MESC[pd(x.start).getMonth()]}</text>`; });
-    svg+=`<line x1="${pad}" x2="${W-pad}" y1="${yv(st.avg)}" y2="${yv(st.avg)}" stroke="#3b1fd1" stroke-width="3" stroke-dasharray="8 6"/></svg>`;
+    svg+=`<line x1="${pad}" x2="${W-pad}" y1="${yv(st.avg)}" y2="${yv(st.avg)}" stroke="#9b7bff" stroke-width="4" stroke-dasharray="8 6"/></svg>`;
     $('#lenChart').innerHTML = svg + `<p class="note">Línea discontinua: tu media (${st.avg} días). En gris, ciclos fuera de lo habitual que no cuentan para la media.</p>`;
   } else $('#lenChart').innerHTML = '<span class="muted">Necesito al menos dos reglas registradas.</span>';
   // temperatura
@@ -657,7 +689,7 @@ function renderSet(){
   $('#clientId').value = s.clientId || CONFIG.CLIENT_ID;
   const st = $('#gStatus');
   if(!clientId()) st.innerHTML = '⚠️ Falta el ID de cliente de Google. Lo pegamos cuando configuremos Cloud Console.';
-  else st.innerHTML = (token ? '✅ Conectada a Google' : (s.connected ? 'Conectada antes. Pulsa «Conectar» para renovar el acceso.' : 'Sin conectar todavía.')) + (s.lastSync ? `<br>Última sincronización: ${new Date(s.lastSync).toLocaleString('es-ES')}` : '');
+  else st.innerHTML = (token ? '✅ Conectada a Google' : (s.connected ? 'Conectada antes. Pulsa «Conectar» para renovar el acceso.' : 'Sin conectar todavía.')) + (s.lastSync ? `<br>Calendario actualizado: ${new Date(s.lastSync).toLocaleString('es-ES')}` : '') + (s.lastBackup ? `<br>Copia en Drive: ${new Date(s.lastBackup).toLocaleString('es-ES')}` : '');
 }
 $('#monthsAhead').onchange = e => { DB.settings.monthsAhead=+e.target.value; persist(); markPending(); };
 $('#remDays').onchange = e => { DB.settings.remDays=+e.target.value; persist(); markPending(); };
@@ -879,6 +911,8 @@ async function syncCalendar(interactive=true){
     else toast('⚠️ '+e.message, 5000);
   }finally{ syncing=false; render(); }
 }
+/* Combinar datos de dos dispositivos: gana el registro más reciente de cada día */
+function mergeDays(a, b){ const out = Object.assign({}, a); Object.entries(b||{}).forEach(([d,r]) => { if(!out[d] || (r.u||0) > (out[d].u||0)) out[d]=r; }); return out; }
 /* Copia en Drive (carpeta oculta de la app) */
 const DRV = 'https://www.googleapis.com/drive/v3', UPL = 'https://www.googleapis.com/upload/drive/v3';
 async function findBackup(){
@@ -887,14 +921,17 @@ async function findBackup(){
 }
 async function backupDrive(interactive=true){
   if(interactive) await getToken(true); else await getToken(false);
-  const body = JSON.stringify({app:'ciclo-ro',version:1,exported:new Date().toISOString(),days:DB.days,settings:Object.assign({},DB.settings,{connected:undefined})});
   let f = await findBackup();
+  if(f){ try{ const data = await gfetch(`${DRV}/files/${f.id}?alt=media`); const d = typeof data==='string'?JSON.parse(data):data;
+    const before = JSON.stringify(DB.days); DB.days = mergeDays(DB.days, d.days); if(JSON.stringify(DB.days)!==before){ persist(); refreshModel(); if(!document.querySelector('#sheet').classList.contains('on')) render(); } }catch(e){ if(e.message==='need-auth') throw e; } }
+  const body = JSON.stringify({app:'ciclo-ro',version:2,exported:new Date().toISOString(),days:DB.days,settings:Object.assign({},DB.settings,{connected:undefined,calId:DB.settings.calId,pending:undefined,bkPending:undefined})});
   if(f){ await gfetch(`${UPL}/files/${f.id}?uploadType=media`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body}); }
   else {
     const b='----ciclo'+Date.now();
     const multipart = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:CONFIG.BACKUP_NAME, parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`;
     await gfetch(`${UPL}/files?uploadType=multipart`, {method:'POST', headers:{'Content-Type':'multipart/related; boundary='+b}, body:multipart});
   }
+  DB.settings.bkPending=false; DB.settings.lastBackup=new Date().toISOString(); persist(); renderBanner();
   if(interactive) toast('Copia guardada en tu Drive ✓');
 }
 async function restoreDrive(){
@@ -902,26 +939,46 @@ async function restoreDrive(){
     await getToken(true); const f = await findBackup(); if(!f) return toast('No hay ninguna copia en Drive todavía');
     const data = await gfetch(`${DRV}/files/${f.id}?alt=media`); const d = typeof data==='string'?JSON.parse(data):data;
     if(!confirm(`¿Recuperar la copia del ${new Date(f.modifiedTime).toLocaleString('es-ES')}? Se combinará con lo que hay en este móvil.`)) return;
-    DB.days = Object.assign({}, d.days||{}, DB.days); const keep={connected:true, clientId:DB.settings.clientId||d.settings?.clientId};
+    DB.days = mergeDays(DB.days, d.days); const keep={connected:true, clientId:DB.settings.clientId||d.settings?.clientId};
     DB.settings = Object.assign({}, DEFAULT.settings, d.settings||{}, keep); persist(); toast('Copia recuperada ✓'); render();
   }catch(e){ toast('⚠️ '+(e.message==='need-auth'?'Vuelve a conectar con Google':e.message), 5000); }
 }
 let bkTimer=null;
-function scheduleBackup(){ clearTimeout(bkTimer); bkTimer=setTimeout(()=>{ if(token && Date.now()<tokenExp-60000) backupDrive(false).catch(()=>{}); }, 8000); }
+function scheduleBackup(){ DB.settings.bkPending=true; try{localStorage.setItem(KEY, JSON.stringify(DB));}catch(e){} clearTimeout(bkTimer); bkTimer=setTimeout(()=>{ if(tokenOk()) backupDrive(false).catch(()=>{}); else renderBanner(); }, 5000); }
+const tokenOk = () => token && Date.now() < tokenExp-60000;
+/* Guarda todo en Google: calendario (si hay cambios de regla) y copia en Drive. Un toque basta. */
+let savingAll=false;
+async function syncAll(silent){
+  if(savingAll || !DB.settings.connected || !clientId()) return; savingAll=true;
+  try{
+    await getToken(true);
+    await backupDrive(false);
+    if(DB.settings.pending) await syncCalendar(false);
+    if(!silent) toast('Todo guardado en Google ✓');
+  }catch(e){ if(!silent) toast('⚠️ '+(e.message==='need-auth'?'Vuelve a conectar con Google':e.message),5000); }
+  finally{ savingAll=false; renderBanner(); }
+}
+/* Si hay algo sin guardar y el acceso a Google caducó, se renueva con el siguiente toque */
+function autoSaveOnTap(){ if(DB.settings.connected && (DB.settings.pending||DB.settings.bkPending) && !tokenOk()) syncAll(true); }
 let syTimer=null;
 function periodChanged(){ refreshModel(); markPending(); if(DB.settings.autoSync){ clearTimeout(syTimer); syTimer=setTimeout(()=>{ if(token && Date.now()<tokenExp-60000) syncCalendar(false); }, 4000); } }
 function markPending(){ DB.settings.pending = true; persist(); renderBanner(); }
 function renderBanner(){
   const b = $('#syncBanner'); if(!b) return;
-  b.innerHTML = (DB.settings.pending && DB.settings.connected) ? `<div class="banner"><span class="small">Hay cambios sin pasar a Google Calendar</span><button class="btn small" onclick="syncCalendar(true)">Sincronizar</button></div>` : '';
+  b.innerHTML = ((DB.settings.pending||DB.settings.bkPending) && DB.settings.connected && !savingAll && !syncing) ? `<div class="banner"><span class="small">Hay cambios sin guardar en Google</span><button class="btn small" onclick="syncAll(false)">Guardar</button></div>` : '';
 }
-$('#btnConnect').onclick = async () => { try{ await getToken(true); toast('Conectada a Google ✓'); renderSet(); syncCalendar(false); }catch(e){ toast('⚠️ '+e.message,5000); } };
+$('#btnConnect').onclick = async () => { try{ await getToken(true); toast('Conectada a Google ✓ Trayendo tus datos…'); DB.settings.pending=true; await syncAll(false); renderSet(); render(); }catch(e){ toast('⚠️ '+e.message,5000); } };
 $('#btnSync').onclick = () => syncCalendar(true);
 $('#btnBackup').onclick = () => backupDrive(true).catch(e=>toast('⚠️ '+e.message,5000));
 $('#btnRestore').onclick = restoreDrive;
 
 /* ============ ARRANQUE ============ */
-window.openDay = openDay; window.syncCalendar = syncCalendar;
+window.openDay = openDay; window.syncCalendar = syncCalendar; window.syncAll = syncAll;
+function applyTheme(){ const t = DB.settings.theme; const dark = t==='oscuro' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('dark', dark); document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#22162c' : '#ff9cc8'); }
+applyTheme(); try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); }catch(e){}
+$('#theme').value = DB.settings.theme; $('#theme').onchange = e => { DB.settings.theme = e.target.value; persist(); applyTheme(); render(); };
+$('#btnTheme').onclick = () => { DB.settings.theme = document.body.classList.contains('dark') ? 'claro' : 'oscuro'; persist(); applyTheme(); $('#theme').value = DB.settings.theme; render(); };
 migrate();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
