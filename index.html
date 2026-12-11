@@ -113,6 +113,10 @@ textarea{min-height:90px;resize:vertical}
 .energy button{flex:1;border-radius:var(--blob);background:#fff;padding:.6rem 0;font-size:1.15rem;font-weight:900;border:2.5px solid var(--ink)}
 .energy button.on{background:var(--amber);box-shadow:3px 3px 0 var(--ink)}
 
+@keyframes inL{from{transform:translateX(40px);opacity:.2}to{transform:none;opacity:1}}
+@keyframes inR{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
+.slideL{animation:inL .22s ease-out}.slideR{animation:inR .22s ease-out}
+.swipehint{text-align:center;font-size:.85rem;font-weight:800;opacity:.75;margin:4px 0 -4px}
 /* Estadísticas */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:14px}
@@ -129,7 +133,7 @@ svg text{fill:var(--ink);font-size:22px;font-weight:800;font-family:inherit}
 /* Nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--ink);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
 nav button{display:flex;flex-direction:column;align-items:center;font-size:.8rem;font-weight:900;color:var(--ink);gap:2px;min-width:68px;padding:4px 8px;border-radius:var(--blob);border:2.5px solid transparent}
-nav button .ic{font-size:1.4rem;line-height:1}
+nav button .ic{display:block}
 nav button.on{background:var(--pink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .fab{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:78px;height:78px;z-index:41;filter:drop-shadow(4px 4px 0 var(--ink))}
 .fab span{position:absolute;inset:0;background:var(--rose);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2rem;font-weight:900;padding-top:6px}
@@ -306,16 +310,17 @@ body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
     <h2 id="dTitle"></h2>
     <button class="navbtn" id="dNext">›</button>
   </div>
+  <div class="swipehint">‹ desliza para cambiar de día ›</div>
   <div class="wrap" id="dBody"></div>
   <div class="wrap"><button class="btn" style="width:100%" id="dClose">Listo</button></div>
 </div>
 
 <button class="fab" id="fab" aria-label="Registrar"><span>+</span></button>
 <nav>
-  <button data-v="hoy" class="on"><span class="ic">◐</span>Hoy</button>
-  <button data-v="cal"><span class="ic">▦</span>Calendario</button>
-  <button data-v="stats"><span class="ic">▮</span>Estadísticas</button>
-  <button data-v="set"><span class="ic">⚙</span>Ajustes</button>
+  <button data-v="hoy" class="on"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Hoy</button>
+  <button data-v="cal"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6" fill="currentColor"/><circle cx="12" cy="14.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="14.5" r=".6" fill="currentColor"/></svg>Calendario</button>
+  <button data-v="stats"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16"/><rect x="5" y="12" width="3.2" height="8" rx="1"/><rect x="10.4" y="6" width="3.2" height="14" rx="1"/><rect x="15.8" y="9.5" width="3.2" height="10.5" rx="1"/></svg>Estadísticas</button>
+  <button data-v="set"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -386,7 +391,7 @@ function groups(){
   const pdays = periodDays(); const out = [];
   for(const d of pdays){
     const last = out[out.length-1];
-    if(last && diff(last.end, d) <= 1){ last.end = d; } else out.push({start:d, end:d});
+    if(last && diff(last.end, d) <= 2){ last.end = d; } else out.push({start:d, end:d});
   }
   out.forEach(g => g.len = diff(g.start,g.end)+1);
   return out;
@@ -397,7 +402,7 @@ function stats(){
   for(let i=1;i<g.length;i++) lens.push({start:g[i-1].start, len:diff(g[i-1].start, g[i].start), pLen:g[i-1].len});
   const valid = lens.filter(x => x.len>=18 && x.len<=50);
   const recent = valid.slice(-6).map(x=>x.len);
-  const med = a => { const b=[...a].sort((x,y)=>x-y), m=b.length>>1; return b.length%2 ? b[m] : Math.round((b[m-1]+b[m])/2); };
+  const med = a => { const b=[...a].sort((x,y)=>x-y), m=b.length>>1; return b.length%2 ? b[m] : Math.floor((b[m-1]+b[m])/2); };
   const avg = recent.length ? med(recent) : s.defCycle;
   const pl = g.slice(-6).map(x=>x.len).filter(x=>x>=2 && x<=10);
   const pAvg = pl.length ? med(pl) : s.defPeriod;
@@ -456,7 +461,12 @@ function info(dstr){
 const $ = s => document.querySelector(s);
 function toast(m, ms=2600){ const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
 let view = 'hoy';
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if(b.dataset.v!==view){ history.pushState({view:b.dataset.v},''); show(b.dataset.v); } });
+try{ history.replaceState({view:'hoy'},''); }catch(e){}
+window.addEventListener('popstate', e => {
+  if($('#sheet').classList.contains('on')){ closeSheet(); return; }
+  show((e.state && e.state.view) || 'hoy');
+});
 function show(v){
   view = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id==='v-'+v));
@@ -586,10 +596,18 @@ function setDay(d, patch){
   r.u = Date.now(); DB.days[d]=r;
   persist(); scheduleBackup();
 }
-function openDay(d){ curDay = d; renderDay(); $('#sheet').classList.add('on'); $('#sheet').scrollTop=0; }
-$('#dClose').onclick = () => { $('#sheet').classList.remove('on'); render(); autoSaveOnTap(); };
-$('#dPrev').onclick = () => { curDay = add(curDay,-1); renderDay(); };
-$('#dNext').onclick = () => { curDay = add(curDay,1); renderDay(); };
+function openDay(d){ curDay = d; renderDay(); if(!$('#sheet').classList.contains('on')){ $('#sheet').classList.add('on'); try{ history.pushState({view, sheet:true},''); }catch(e){} } $('#sheet').scrollTop=0; }
+function closeSheet(){ if(!$('#sheet').classList.contains('on')) return; $('#sheet').classList.remove('on'); render(); autoSaveOnTap(); }
+$('#dClose').onclick = () => { if(history.state && history.state.sheet) history.back(); else closeSheet(); };
+/* Deslizar el dedo para cambiar de día */
+(() => { const el = $('#sheet'); let x0=null, y0=0, t0=0;
+  el.addEventListener('touchstart', e => { if(e.touches.length!==1 || e.target.closest('input,textarea,select')) { x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); }, {passive:true});
+  el.addEventListener('touchend', e => { if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5 && Date.now()-t0<800){ changeDay(dx<0?1:-1); } }, {passive:true});
+})();
+function changeDay(n){ curDay = add(curDay,n); renderDay(); const b=$('#dBody'); b.classList.remove('slideL','slideR'); void b.offsetWidth; b.classList.add(n>0?'slideL':'slideR'); }
+$('#dPrev').onclick = () => changeDay(-1);
+$('#dNext').onclick = () => changeDay(1);
 function chips(field, list, multi, colorCls=''){
   const r = getDay(curDay); const val = r[field];
   return '<div class="chips">'+list.map(o => { const [k,l] = Array.isArray(o)?o:[o,o];
@@ -736,7 +754,7 @@ $('#fileImport').onchange = async e => {
   };
   $('#btnCancelImport').onclick = () => { $('#importPreview').innerHTML=''; e.target.value=''; };
 };
-function rangesFromDays(days){ const s=[...new Set(days)].sort(); const out=[]; for(const d of s){ const l=out[out.length-1]; if(l&&diff(l.end,d)<=1) l.end=d; else out.push({start:d,end:d}); } return out; }
+function rangesFromDays(days){ const s=[...new Set(days)].sort(); const out=[]; for(const d of s){ const l=out[out.length-1]; if(l&&diff(l.end,d)<=2) l.end=d; else out.push({start:d,end:d}); } return out; }
 function normDate(v){
   if(v==null) return null;
   if(typeof v==='number'){ const ms = v>1e12?v:(v>1e9?v*1000:null); if(ms){ const d=new Date(ms); return ds(d); } return null; }
