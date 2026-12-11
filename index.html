@@ -790,7 +790,11 @@ async function getToken(interactive=true){
     tokenClient.requestAccessToken({prompt: DB.settings.connected ? '' : 'consent'});
   });
 }
-async function gfetch(url, opt={}){
+async function gfetch(url, opt={}, tries=0){
+  try{ return await gfetch1(url, opt); }
+  catch(e){ if((e.status===403||e.status===429||e.status>=500) && tries<6){ await new Promise(r=>setTimeout(r, 800*2**tries + Math.random()*400)); return gfetch(url, opt, tries+1); } throw e; }
+}
+async function gfetch1(url, opt={}){
   const t = await getToken(false);
   const r = await fetch(url, Object.assign({}, opt, {headers:Object.assign({'Authorization':'Bearer '+t}, opt.body && !(opt.headers&&opt.headers['Content-Type'])?{'Content-Type':'application/json'}:{}, opt.headers||{})}));
   if(r.status===401){ token=null; throw new Error('need-auth'); }
@@ -847,9 +851,9 @@ async function syncCalendar(interactive=true){
       old = old.concat(r.items||[]); pageToken = r.nextPageToken||'';
     } while(pageToken);
     old = old.filter(e => (e.end?.date||'') > from);
-    await pool(old, 4, e => gfetch(`${CAL}/calendars/${enc}/events/${e.id}`, {method:'DELETE'}).catch(()=>{}));
+    await pool(old, 2, e => gfetch(`${CAL}/calendars/${enc}/events/${e.id}`, {method:'DELETE'}).catch(()=>{}));
     const evs = buildEvents();
-    await pool(evs, 4, e => gfetch(`${CAL}/calendars/${enc}/events`, {method:'POST', body:JSON.stringify(e)}));
+    await pool(evs, 2, e => gfetch(`${CAL}/calendars/${enc}/events`, {method:'POST', body:JSON.stringify(e)}));
     DB.settings.lastSync = new Date().toISOString(); DB.settings.pending = false; persist();
     toast(`Calendario al día ✓ (${evs.length} eventos)`);
     backupDrive(false).catch(()=>{});
