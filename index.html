@@ -477,9 +477,10 @@ function renderHoy(){
   const t = today(); const inf = info(t);
   const big = $('#ringBig'), lbl = $('#ringLbl'), ring = $('#ring');
   if(!MODEL.cycles.length){
-    big.textContent = '🌸'; lbl.textContent = 'Importa tu historial en Ajustes o pulsa «Me ha bajado hoy»';
-    $('#todayChips').innerHTML=''; $('#phaseCard').innerHTML = phaseHtml('folicular', null); $('#nextCard').innerHTML=''; renderWeek(); return;
+    big.textContent = '🌸'; lbl.textContent = 'Este móvil aún no tiene tus datos';
+    $('#todayChips').innerHTML = `<div class="banner" style="flex-direction:column;text-align:center"><span>Tus reglas están guardadas en tu Google. Tráelas aquí con un toque ✨</span><button class="btn" onclick="bringData()">Traer mis datos de Google</button></div>`; $('#phaseCard').style.display='none'; $('#nextCard').style.display='none'; renderWeek(); return;
   }
+  $('#phaseCard').style.display=''; $('#nextCard').style.display='';
   const logged = DB.days[t] && DB.days[t].period;
   ring.style.borderColor = inf ? PHASES[inf.phase].hex : 'var(--rose)';
   if(logged){ big.textContent = inf.cycleDay; lbl.textContent = 'día de regla'; }
@@ -515,7 +516,7 @@ function phaseHtml(key, inf){
 function renderWeek(){
   const t = today();
   renderHomeCal();
-  document.querySelector('.phasecard').style.background = (info(t) ? hexA(PHASES[info(t).phase].hex,.2) : '#fff');
+  document.querySelector('.phasecard').style.background = (info(t) ? hexA(PHASES[info(t).phase].hex,.2) : 'var(--card)');
 }
 $('#btnStart').onclick = () => {
   const t = today();
@@ -974,6 +975,7 @@ $('#btnRestore').onclick = restoreDrive;
 
 /* ============ ARRANQUE ============ */
 window.openDay = openDay; window.syncCalendar = syncCalendar; window.syncAll = syncAll;
+window.bringData = async () => { try{ await getToken(true); toast('Trayendo tus datos…', 6000); await backupDrive(false); refreshModel(); render(); toast(MODEL.cycles.length ? 'Datos recuperados ✓' : 'No he encontrado copia en Drive', 4000); if(MODEL.cycles.length && !DB.settings.lastSync) syncCalendar(false); }catch(e){ toast('⚠️ '+e.message, 5000); } };
 function applyTheme(){ const t = DB.settings.theme; const dark = t==='oscuro' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.body.classList.toggle('dark', dark); document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#22162c' : '#ff9cc8'); }
 applyTheme(); try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); }catch(e){}
