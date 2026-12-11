@@ -278,6 +278,12 @@ body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
   </div>
 
   <div class="card">
+    <h3>Tus síntomas y ánimos propios</h3>
+    <div id="customList"></div>
+    <p class="note">Se añaden desde el registro de cualquier día. Si quitas uno de aquí, tus registros antiguos lo conservan.</p>
+  </div>
+
+  <div class="card">
     <h3>Apariencia</h3>
     <select id="theme"><option value="oscuro">🌙 Oscuro</option><option value="claro">☀️ Claro</option><option value="auto">✨ Automático (como el móvil)</option></select>
   </div>
@@ -339,7 +345,7 @@ const KEY = 'ciclo-ro-v1';
 /* ============ DATOS ============ */
 const DEFAULT = {
   days: {},  // 'YYYY-MM-DD': {period, flow, sym:[], mood:[], sex:[], mucus, energy, temp, lh, pill, meds, notes}
-  settings: { defCycle:28, defPeriod:5, luteal:14, autoSync:true, calPhases:true, monthsAhead:6, remDays:2, pill:false, clientId:'', calId:'', backupId:'', connected:false, lastSync:'', pending:false, bkPending:false, lastBackup:'', theme:'oscuro' }
+  settings: { defCycle:28, defPeriod:5, luteal:14, autoSync:true, calPhases:true, monthsAhead:6, remDays:2, pill:false, clientId:'', calId:'', backupId:'', connected:false, lastSync:'', pending:false, bkPending:false, lastBackup:'', theme:'oscuro', customSym:[], customMood:[] }
 };
 let DB = load();
 function load(){
@@ -608,6 +614,19 @@ $('#dClose').onclick = () => { if(history.state && history.state.sheet) history.
 function changeDay(n){ curDay = add(curDay,n); renderDay(); const b=$('#dBody'); b.classList.remove('slideL','slideR'); void b.offsetWidth; b.classList.add(n>0?'slideL':'slideR'); }
 $('#dPrev').onclick = () => changeDay(-1);
 $('#dNext').onclick = () => changeDay(1);
+const CUSTOM = {sym:'customSym', mood:'customMood'};
+/* Lista base + las tuyas + cualquier valor ya registrado ese día (para que nunca se esconda nada) */
+function optList(f){ const base = OPTS[f].concat(DB.settings[CUSTOM[f]]||[]); const extra = (getDay(curDay)[f]||[]).filter(x=>!base.includes(x)); return base.concat(extra); }
+function addRow(f, ph){ return `<div class="row" style="margin-top:12px"><input id="add_${f}" placeholder="${ph}" maxlength="40" enterkeyhint="done"><button class="btn small" data-add="${f}" style="flex:none">＋ Añadir</button></div>`; }
+function addCustom(f){
+  const inp = $('#add_'+f); let v = (inp.value||'').trim().replace(/\s+/g,' '); if(!v) return;
+  v = v.charAt(0).toUpperCase()+v.slice(1);
+  const key = CUSTOM[f]; const list = DB.settings[key] = DB.settings[key]||[];
+  const exists = OPTS[f].concat(list).find(x=>x.toLowerCase()===v.toLowerCase());
+  if(!exists) list.push(v);
+  const val = exists || v; const r = getDay(curDay); const a = new Set(r[f]||[]); a.add(val);
+  setDay(curDay,{[f]:[...a]}); renderDay(); toast(exists ? `«${val}» ya existía, lo he marcado` : `«${val}» añadido ✨`);
+}
 function chips(field, list, multi, colorCls=''){
   const r = getDay(curDay); const val = r[field];
   return '<div class="chips">'+list.map(o => { const [k,l] = Array.isArray(o)?o:[o,o];
@@ -628,8 +647,8 @@ function renderDay(){
       <div class="toggle"><h3 style="margin:0">🩸 Tengo la regla</h3><button class="switch ${r.period?'on':''}" id="swPeriod"></button></div>
       ${r.period?`<label class="f">Flujo</label>${chips('flow',OPTS.flow,false)}`:''}
     </div>
-    <div class="card"><h3>Síntomas</h3>${chips('sym',OPTS.sym,true)}</div>
-    <div class="card"><h3>Estado de ánimo</h3>${chips('mood',OPTS.mood,true,'amber')}</div>
+    <div class="card"><h3>Síntomas</h3>${chips('sym',optList('sym'),true)}${addRow('sym','Otro síntoma…')}</div>
+    <div class="card"><h3>Estado de ánimo</h3>${chips('mood',optList('mood'),true,'amber')}${addRow('mood','Otro ánimo…')}</div>
     <div class="card"><h3>Energía</h3><div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}" data-en="${n}">${n}</button>`).join('')}</div><div class="row between muted small" style="margin-top:4px"><span>Agotada</span><span>A tope</span></div></div>
     <div class="card"><h3>Flujo cervical</h3>${chips('mucus',OPTS.mucus,false,'lav')}
       <label class="f">Test de ovulación (LH)</label>${chips('lh',OPTS.lh,false,'lav')}
@@ -647,6 +666,8 @@ function renderDay(){
     renderDay();
   });
   $('#dBody').querySelectorAll('[data-en]').forEach(b => b.onclick = () => { const n=+b.dataset.en; setDay(curDay,{energy: getDay(curDay).energy===n?undefined:n}); renderDay(); });
+  $('#dBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addCustom(b.dataset.add));
+  ['sym','mood'].forEach(f => { const i=$('#add_'+f); if(i) i.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); addCustom(f); } }; });
   $('#inTemp').onchange = e => { const v = parseFloat(String(e.target.value).replace(',','.')); setDay(curDay,{temp: isNaN(v)?undefined:v}); };
   $('#inMeds').onchange = e => setDay(curDay,{meds:e.target.value.trim()});
   $('#inNotes').onchange = e => setDay(curDay,{notes:e.target.value.trim()});
@@ -700,7 +721,15 @@ function renderStats(){
 }
 
 /* ============ AJUSTES ============ */
+function renderCustom(){
+  const el = $('#customList'); if(!el) return;
+  const part = (f,t) => { const l = DB.settings[CUSTOM[f]]||[]; return `<label class="f">${t}</label>` + (l.length ? '<div class="chips">'+l.map((x,i)=>`<button class="chip" data-rm="${f}" data-i="${i}">${esc(x)} ✕</button>`).join('')+'</div>' : '<span class="muted small">Todavía ninguno</span>'); };
+  el.innerHTML = part('sym','Síntomas') + part('mood','Estados de ánimo');
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const l = DB.settings[CUSTOM[b.dataset.rm]]; const x = l[+b.dataset.i];
+    if(!confirm(`¿Quitar «${x}» de la lista?`)) return; l.splice(+b.dataset.i,1); persist(); scheduleBackup(); renderCustom(); });
+}
 function renderSet(){
+  renderCustom();
   const s = DB.settings;
   document.querySelectorAll('[data-set]').forEach(b => { b.classList.toggle('on', !!s[b.dataset.set]); b.onclick = () => { s[b.dataset.set]=!s[b.dataset.set]; persist(); renderSet(); if(b.dataset.set==='calPhases') markPending(); }; });
   $('#monthsAhead').value = s.monthsAhead; $('#remDays').value = s.remDays;
@@ -942,6 +971,7 @@ async function backupDrive(interactive=true){
   if(interactive) await getToken(true); else await getToken(false);
   let f = await findBackup();
   if(f){ try{ const data = await gfetch(`${DRV}/files/${f.id}?alt=media`); const d = typeof data==='string'?JSON.parse(data):data;
+    ['customSym','customMood'].forEach(k => { DB.settings[k] = [...new Set([...(DB.settings[k]||[]), ...((d.settings&&d.settings[k])||[])])]; });
     const before = JSON.stringify(DB.days); DB.days = mergeDays(DB.days, d.days); if(JSON.stringify(DB.days)!==before){ persist(); refreshModel(); if(!document.querySelector('#sheet').classList.contains('on')) render(); } }catch(e){ if(e.message==='need-auth') throw e; } }
   const body = JSON.stringify({app:'ciclo-ro',version:2,exported:new Date().toISOString(),days:DB.days,settings:Object.assign({},DB.settings,{connected:undefined,calId:DB.settings.calId,pending:undefined,bkPending:undefined})});
   if(f){ await gfetch(`${UPL}/files/${f.id}?uploadType=media`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body}); }
