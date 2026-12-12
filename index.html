@@ -117,6 +117,14 @@ textarea{min-height:90px;resize:vertical}
 @keyframes inR{from{transform:translateX(-40px);opacity:.2}to{transform:none;opacity:1}}
 .slideL{animation:inL .22s ease-out}.slideR{animation:inR .22s ease-out}
 .swipehint{text-align:center;font-size:.85rem;font-weight:800;opacity:.75;margin:4px 0 -4px}
+.cell .moon{position:absolute;top:2px;left:4px;font-size:.72rem;line-height:1}
+.mic{margin-top:8px}.mic::after{display:none}
+.mic.rec{background:#ff2d6f;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.carelist li{margin:.45rem 0;font-weight:700;font-size:1.02rem}
+.diaryitem{display:block;width:100%;text-align:left;padding:10px 0;border-bottom:2px dashed var(--line)}
+.diaryitem span{display:block;font-weight:700;margin-top:3px}
+body.dark .diaryitem{border-bottom-color:rgba(255,255,255,.3)}
 /* Estadísticas */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:14px}
@@ -205,6 +213,7 @@ body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
     <button class="btn ghost small" style="margin-top:12px" id="hToday">Volver a hoy</button>
   </div>
   <div class="card phasecard" id="phaseCard"></div>
+  <div id="careCard"></div>
   <div class="card" id="nextCard"></div>
 </div></section>
 
@@ -239,6 +248,7 @@ body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
   <div class="card"><h3>Duración del ciclo</h3><div id="lenChart"></div></div>
   <div class="card"><h3>Temperatura basal · ciclo actual</h3><div id="bbtChart"></div></div>
   <div class="card"><h3>Lo que más sientes en cada fase</h3><div id="patterns"></div></div>
+  <div class="card"><h3>📔 Tu diario</h3><div id="diary"></div></div>
   <div class="card"><div class="row between"><h3 style="margin:0">Historial</h3></div><div class="hist" id="hist"></div></div>
 </div></section>
 
@@ -494,7 +504,7 @@ function renderHoy(){
   const big = $('#ringBig'), lbl = $('#ringLbl'), ring = $('#ring');
   if(!MODEL.cycles.length){
     big.textContent = '🌸'; lbl.textContent = 'Este móvil aún no tiene tus datos';
-    $('#todayChips').innerHTML = `<div class="banner" style="flex-direction:column;text-align:center"><span>Tus reglas están guardadas en tu Google. Tráelas aquí con un toque ✨</span><button class="btn" onclick="bringData()">Traer mis datos de Google</button></div>`; $('#phaseCard').style.display='none'; $('#nextCard').style.display='none'; renderWeek(); return;
+    $('#todayChips').innerHTML = `<div class="banner" style="flex-direction:column;text-align:center"><span>Tus reglas están guardadas en tu Google. Tráelas aquí con un toque ✨</span><button class="btn" onclick="bringData()">Traer mis datos de Google</button></div>`; $('#phaseCard').style.display='none'; $('#nextCard').style.display='none'; $('#careCard').innerHTML=''; renderWeek(); return;
   }
   $('#phaseCard').style.display=''; $('#nextCard').style.display='';
   const logged = DB.days[t] && DB.days[t].period;
@@ -510,6 +520,8 @@ function renderHoy(){
       `<span class="pill"><i class="dot" style="background:${ph.hex}"></i>${ph.name.replace('Fase ','')}</span>`+
       `<span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span>`;
     $('#phaseCard').innerHTML = phaseHtml(inf.phase, inf);
+    $('#careCard').innerHTML = careHtml(inf.phase, inf);
+    $('#careCard').querySelectorAll('[data-care]').forEach(b => b.onclick = () => { careTab = b.dataset.care; $('#careCard').innerHTML = careHtml(inf.phase, inf); renderHoyCareBind(inf); });
   }
   // próximos hitos
   const cur = MODEL.cycles.find(c=>c.current);
@@ -522,6 +534,65 @@ function renderHoy(){
     `<p class="note">Ciclo habitual ${MODEL.st.avg} días · regla habitual ${MODEL.st.pAvg} días</p>`;
   renderWeek();
 }
+/* ============ CUIDADOS POR FASE (rituales, MTC, cuerpo, emociones) ============ */
+const CARE = {
+  menstrual:{ season:'Invierno interior ❄️',
+    ritual:['Enciende una vela y escribe en tu diario qué sueltas de este ciclo','Baño de pies bien caliente con sal y romero antes de dormir','Acuéstate un poco antes y date permiso para hacer menos','Mira la luna esta noche y fíjate en qué fase está'],
+    comida:['Todo caliente y cocinado: caldos, sopas, guisos, cremas y arroz','Jengibre, canela y dátiles para calentar el cuerpo (infusión de jengibre con canela)','Alimentos que nutren la sangre: lentejas, remolacha, espinacas cocinadas, bayas de goji','Según la medicina china, fuera crudos, helados y bebidas frías estos días'],
+    cuerpo:['Bolsa de agua caliente en el vientre y en la zona lumbar','Pies, tripa y riñones siempre abrigados','La medicina china recomienda evitar el frío y el agua fría los primeros días: por eso la tradición de no lavarse el pelo, o secarlo enseguida si lo lavas','Movimiento muy suave: paseos, yoga restaurativo, postura del niño y mariposa tumbada'],
+    emocion:['Tu intuición está en su punto más alto: escúchala','Permiso total para decir que no','Buen momento para revisar el mes y decidir qué quieres cambiar','Pregunta para tu diario: ¿qué necesito soltar?'],
+    first:'Primer día de regla 🕯️ Modo cueva: calor, comida caliente, descanso y nada de frío. Hoy tu cuerpo hace un trabajo enorme.' },
+  folicular:{ season:'Primavera 🌱',
+    ritual:['Escribe 3 intenciones que quieres sembrar este ciclo','Planta algo, aunque sea una semilla en una maceta','Estrena algo: una receta, una ruta, una clase','Ordena tu agenda con ilusión y deja espacio para crear'],
+    comida:['Comida fresca, colorida y ligera: brotes, hojas verdes, verduras de temporada','Fermentados para la tripa: kéfir, chucrut, kimchi, miso','Semillas de lino y calabaza (es lo que propone el «seed cycling» en esta fase)','Proteína de calidad: huevos, legumbres, pescado'],
+    cuerpo:['Sube la intensidad poco a poco: fuerza, baile, cardio','Prueba un deporte o una clase nueva','Tu cuerpo recupera bien: aprovecha para retos','Sal a la luz del sol por la mañana'],
+    emocion:['Curiosidad a tope: aprende algo nuevo','Queda con gente que te inspira','Momento ideal para planes y lluvia de ideas','Pregunta para tu diario: ¿qué quiero crear este ciclo?'] },
+  ovulatoria:{ season:'Verano ☀️',
+    ritual:['Celebra tu cuerpo: baila tu canción favorita','Ponte esa ropa que te hace sentir increíble','Conecta con tu sensualidad, contigo misma, sin prisa','Haz algo que te dé vergüenza y te haga sentir viva'],
+    comida:['Mucha verdura y fibra: brócoli, coliflor, rúcula, espárragos','Fruta fresca y mucha agua','Cereales ligeros como la quinoa','La medicina china sugiere alimentos frescos que calman el calor: pepino, sandía, menta'],
+    cuerpo:['Tu energía está en el pico: entrenos intensos, correr, HIIT','Calienta bien: estos días los ligamentos están más laxos','Actividades al aire libre y en grupo','Disfruta del movimiento que te haga reír'],
+    emocion:['Conversaciones importantes: hoy te expresas mejor','Pide lo que necesitas sin rodeos','Di que sí a planes sociales','Pregunta para tu diario: ¿qué quiero decir y todavía no he dicho?'] },
+  lutea:{ season:'Otoño 🍂',
+    ritual:['Ordena y limpia: casa, armario, bandeja de entrada','Baño caliente con sales de magnesio o de Epsom','Haz tu lista de «cosas que me hacen bien» para los días más bajos','Antes de la regla, prepara tu nido: mantita, infusiones y planes tranquilos'],
+    comida:['Hidratos complejos que calman: boniato, calabaza, avena, arroz integral','Magnesio: cacao puro, frutos secos, plátano, semillas de girasol y sésamo (las del «seed cycling» para esta fase)','Menos sal, azúcar, café y alcohol para notar menos hinchazón','Según la medicina china, alimentos templados e infusiones de manzanilla o rosa para mover la energía'],
+    cuerpo:['Fuerza moderada, pilates, yoga y caminar','La última semana, ritmo suave y estiramientos','Duerme más: tu cuerpo lo pide','Automasaje en tripa y pecho con aceite tibio si notas tensión'],
+    emocion:['La voz crítica sube: háblate como a tu mejor amiga','Pon límites claros sin culpa','Tu ojo para el detalle es oro: revisa y remata','Pregunta para tu diario: ¿qué me está pidiendo atención?'] }
+};
+const CARE_TABS = [['ritual','🕯️ Ritual'],['comida','🍲 Comida'],['cuerpo','🧘 Cuerpo'],['emocion','💗 Emociones']];
+let careTab = 'ritual';
+function careHtml(key, inf){
+  const c = CARE[key]; const first = inf && key==='menstrual' && inf.cycleDay<=2 && c.first;
+  const moon = moonEvent(today());
+  return `<div class="card carecard">
+    <h3>✨ Cuídate en tu ${c.season}</h3>
+    ${first?`<div class="banner" style="display:block;margin-top:0">${c.first}</div>`:''}
+    ${moon?`<div class="banner" style="display:block;background:var(--lila)">${moon}</div>`:''}
+    <div class="chips" style="margin:6px 0 10px">${CARE_TABS.map(([k,l])=>`<button class="chip ${careTab===k?'on amber':''}" data-care="${k}">${l}</button>`).join('')}</div>
+    <ul class="carelist">${c[careTab].map(x=>`<li>${x}</li>`).join('')}</ul>
+    <p class="note">Sabiduría tradicional y hábitos de bienestar. Si algo te duele mucho o te preocupa, consulta con tu ginecóloga.</p>
+  </div>`;
+}
+/* ============ LUNA ============ */
+function moonAge(dstr, h=0){ const [y,m,d]=dstr.split('-').map(Number); const jd = new Date(y,m-1,d,h).getTime()/864e5 + 2440587.5; const p = ((jd - 2451550.1) / 29.530588853) % 1; return p<0?p+1:p; }
+const MOON8 = [['🌑','Luna nueva'],['🌒','Creciente'],['🌓','Cuarto creciente'],['🌔','Gibosa creciente'],['🌕','Luna llena'],['🌖','Gibosa menguante'],['🌗','Cuarto menguante'],['🌘','Menguante']];
+function moonInfo(dstr){ const p = moonAge(dstr,12); return MOON8[Math.floor(((p*8)+0.5))%8]; }
+function moonMain(dstr){ const a=moonAge(dstr), b=moonAge(add(dstr,1)); const T=[[0,'🌑'],[.25,'🌓'],[.5,'🌕'],[.75,'🌗']];
+  for(const [t,ic] of T){ const x = t===0 ? (b<a) : (a<t && b>=t); if(x) return ic; } return ''; }
+function moonEvent(dstr){ for(let i=-1;i<=1;i++){ const ic = moonMain(add(dstr,i)); if(ic==='🌑') return '🌑 Luna nueva: momento de poner intenciones. Escribe qué quieres atraer este mes.'; if(ic==='🌕') return '🌕 Luna llena: momento de agradecer y soltar. Escribe 3 cosas que agradeces y una que dejas ir.'; } return ''; }
+/* ============ DICTADO ============ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recField = null;
+function toggleDictation(field){
+  if(!SR){ toast('Usa el micrófono de tu teclado para dictar 🎙️', 3500); return; }
+  if(rec){ rec.stop(); return; }
+  recField = field; rec = new SR(); rec.lang = 'es-ES'; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => { let txt=''; for(let i=e.resultIndex;i<e.results.length;i++) if(e.results[i].isFinal) txt += e.results[i][0].transcript; if(!txt) return;
+    const ta = $('#in_'+recField); if(!ta) return; ta.value = (ta.value ? ta.value.replace(/\s*$/,' ') : '') + txt.trim(); setDay(curDay,{[recField]: ta.value.trim()}); };
+  rec.onend = () => { rec = null; document.querySelectorAll('[data-mic]').forEach(b=>b.classList.remove('rec')); };
+  rec.onerror = ev => { if(ev.error==='not-allowed') toast('Da permiso al micrófono para dictar', 3500); };
+  try{ rec.start(); document.querySelector(`[data-mic="${field}"]`)?.classList.add('rec'); toast('Te escucho… pulsa otra vez para parar 🎙️'); }catch(e){ rec=null; }
+}
+
 function phaseHtml(key, inf){
   const ph = PHASES[key];
   return `<h3>${ph.emoji} ${ph.name}${inf?` <span class="small" style="font-family:Nunito,sans-serif;font-weight:800">· ${FERT[inf.fert].toLowerCase()}</span>`:''}</h3>
@@ -529,6 +600,7 @@ function phaseHtml(key, inf){
   <span class="tag si">✦ Te favorece</span><ul>${ph.work.map(w=>`<li>${w}</li>`).join('')}</ul>
   <span class="tag no">✕ Mejor evitar</span><ul>${ph.avoid.map(w=>`<li>${w}</li>`).join('')}</ul>`;
 }
+function renderHoyCareBind(inf){ $('#careCard').querySelectorAll('[data-care]').forEach(b => b.onclick = () => { careTab = b.dataset.care; $('#careCard').innerHTML = careHtml(inf.phase, inf); renderHoyCareBind(inf); }); }
 function renderWeek(){
   const t = today();
   renderHomeCal();
@@ -571,10 +643,11 @@ function gridInto(sel, y, m, tint){
     if(inf?.fertile && !rec?.period){ cls.push('fert'); if(dd.getMonth()===m) sum.fert.push(d); }
     if(inf?.ovDay && !rec?.period){ cls.push('ov'); if(dd.getMonth()===m) sum.ov.push(d); }
     if(d===t) cls.push('today');
-    const hasLog = rec && (rec.sym?.length||rec.mood?.length||rec.notes||rec.temp||rec.sex?.length||rec.mucus||rec.energy||rec.meds);
+    const hasLog = rec && (rec.sym?.length||rec.mood?.length||rec.notes||rec.temp||rec.sex?.length||rec.mucus||rec.energy||rec.meds||rec.journal||rec.grat);
+    const mo = moonMain(d);
     const ph = inf ? PHASES[inf.phase].hex : null;
     const style = tint && ph ? `style="--ph:${hexA(ph, document.body.classList.contains('dark') ? .5 : .42)}"` : '';
-    h += `<button class="${cls.join(' ')}" ${style} onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf&&!tint?`<span class="bar" style="background:${ph}"></span>`:''}${hasLog?'<span class="log"></span>':''}</button>`;
+    h += `<button class="${cls.join(' ')}" ${style} onclick="openDay('${d}')"><span class="num">${dd.getDate()}</span>${inf&&!tint?`<span class="bar" style="background:${ph}"></span>`:''}${hasLog?'<span class="log"></span>':''}${mo?`<span class="moon">${mo}</span>`:''}</button>`;
   }
   $(sel).innerHTML = h;
   return sum;
@@ -611,7 +684,7 @@ function setDay(d, patch){
   persist(); scheduleBackup();
 }
 function openDay(d){ curDay = d; renderDay(); if(!$('#sheet').classList.contains('on')){ $('#sheet').classList.add('on'); try{ history.pushState({view, sheet:true},''); }catch(e){} } $('#sheet').scrollTop=0; }
-function closeSheet(){ if(!$('#sheet').classList.contains('on')) return; $('#sheet').classList.remove('on'); render(); autoSaveOnTap(); }
+function closeSheet(){ if(rec) rec.stop(); if(!$('#sheet').classList.contains('on')) return; $('#sheet').classList.remove('on'); render(); autoSaveOnTap(); }
 $('#dClose').onclick = () => { if(history.state && history.state.sheet) history.back(); else closeSheet(); };
 /* Deslizar el dedo para cambiar de día */
 (() => { const el = $('#sheet'); let x0=null, y0=0, t0=0;
@@ -619,7 +692,7 @@ $('#dClose').onclick = () => { if(history.state && history.state.sheet) history.
   el.addEventListener('touchend', e => { if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
     if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5 && Date.now()-t0<800){ changeDay(dx<0?1:-1); } }, {passive:true});
 })();
-function changeDay(n){ curDay = add(curDay,n); renderDay(); const b=$('#dBody'); b.classList.remove('slideL','slideR'); void b.offsetWidth; b.classList.add(n>0?'slideL':'slideR'); }
+function changeDay(n){ if(rec) rec.stop(); curDay = add(curDay,n); renderDay(); const b=$('#dBody'); b.classList.remove('slideL','slideR'); void b.offsetWidth; b.classList.add(n>0?'slideL':'slideR'); }
 $('#dPrev').onclick = () => changeDay(-1);
 $('#dNext').onclick = () => changeDay(1);
 const CUSTOM = {sym:'customSym', mood:'customMood'};
@@ -650,7 +723,16 @@ function renderDay(){
     ${inf?`<div class="card"><div class="chips-info" style="justify-content:flex-start;margin:0">
       <span class="pill">Día ${inf.cycleDay} del ciclo</span>
       <span class="pill"><i class="dot" style="background:${PHASES[inf.phase].hex}"></i>${PHASES[inf.phase].name}</span>
-      <span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span></div></div>`:''}
+      <span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span>
+      <span class="pill">${moonInfo(d)[0]} ${moonInfo(d)[1]}</span></div></div>`:''}
+    <div class="card journal"><h3>📔 Mi diario</h3>
+      <div class="muted small" style="margin-bottom:6px">${inf ? esc(CARE[inf.phase].emocion[3]) : '¿Qué tal ha ido el día?'}</div>
+      <textarea id="in_journal" placeholder="Lo que te ha pasado, lo que sientes, lo que quieras…">${esc(r.journal)}</textarea>
+      <button class="btn small mic" data-mic="journal">🎙️ Dictar</button>
+      <h3 style="margin-top:16px">🙏 Gratitud</h3>
+      <textarea id="in_grat" placeholder="Hoy agradezco…">${esc(r.grat)}</textarea>
+      <button class="btn small mic" data-mic="grat">🎙️ Dictar</button>
+    </div>
     <div class="card">
       <div class="toggle"><h3 style="margin:0">🩸 Tengo la regla</h3><button class="switch ${r.period?'on':''}" id="swPeriod"></button></div>
       ${r.period?`<label class="f">Flujo</label>${chips('flow',OPTS.flow,false)}`:''}
@@ -679,6 +761,8 @@ function renderDay(){
   $('#inTemp').onchange = e => { const v = parseFloat(String(e.target.value).replace(',','.')); setDay(curDay,{temp: isNaN(v)?undefined:v}); };
   $('#inMeds').onchange = e => setDay(curDay,{meds:e.target.value.trim()});
   $('#inNotes').onchange = e => setDay(curDay,{notes:e.target.value.trim()});
+  ['journal','grat'].forEach(f => { const ta=$('#in_'+f); ta.oninput = () => { clearTimeout(ta._t); ta._t=setTimeout(()=>setDay(curDay,{[f]:ta.value.trim()}),600); }; ta.onchange = () => setDay(curDay,{[f]:ta.value.trim()}); });
+  $('#dBody').querySelectorAll('[data-mic]').forEach(b => b.onclick = () => toggleDictation(b.dataset.mic));
 }
 
 /* ============ ESTADÍSTICAS ============ */
@@ -718,6 +802,9 @@ function renderStats(){
   Object.entries(DB.days).forEach(([d,r])=>{ const inf=info(d); if(!inf) return; [...(r.sym||[]),...(r.mood||[])].forEach(x=>{ cnt[inf.phase][x]=(cnt[inf.phase][x]||0)+1; }); });
   $('#patterns').innerHTML = Object.keys(PHASES).map(k=>{ const top=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1]).slice(0,4);
     return `<div style="padding:.5rem 0;border-bottom:1px solid var(--line)"><div class="row"><i class="dot" style="background:${PHASES[k].hex}"></i><b>${PHASES[k].name}</b></div><div class="muted small" style="margin-top:3px">${top.length? top.map(([n,c])=>`${esc(n)} (${c})`).join(' · ') : 'Sin registros todavía'}</div></div>`; }).join('');
+  // diario
+  const dd = Object.entries(DB.days).filter(([d,r])=>r.journal||r.grat).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,15);
+  $('#diary').innerHTML = dd.length ? dd.map(([d,r])=>`<button class="diaryitem" onclick="openDay('${d}')"><b>${fmtLong(d)}</b>${r.journal?`<span>${esc(r.journal.slice(0,140))}${r.journal.length>140?'…':''}</span>`:''}${r.grat?`<span>🙏 ${esc(r.grat.slice(0,100))}</span>`:''}</button>`).join('') : '<span class="muted">Cuando escribas en tu diario, lo verás aquí.</span>';
   // historial
   const cyc = MODEL.cycles.filter(c=>!c.predicted).slice().reverse();
   $('#hist').innerHTML = cyc.map(c=>{
@@ -1016,13 +1103,15 @@ async function syncAll(silent){
   finally{ savingAll=false; renderBanner(); }
 }
 /* Si hay algo sin guardar y el acceso a Google caducó, se renueva con el siguiente toque */
-function autoSaveOnTap(){ if(DB.settings.connected && (DB.settings.pending||DB.settings.bkPending) && !tokenOk()) syncAll(true); }
+/* La ventanita de Google solo aparece si hay cambios de regla (para el calendario) o si la copia de Drive tiene más de 3 días */
+const backupOld = () => !DB.settings.lastBackup || (Date.now() - new Date(DB.settings.lastBackup).getTime()) > 3*864e5;
+function autoSaveOnTap(){ if(!DB.settings.connected || tokenOk()) return; if(DB.settings.pending || (DB.settings.bkPending && backupOld())) syncAll(true); }
 let syTimer=null;
 function periodChanged(){ refreshModel(); markPending(); if(DB.settings.autoSync){ clearTimeout(syTimer); syTimer=setTimeout(()=>{ if(token && Date.now()<tokenExp-60000) syncCalendar(false); }, 4000); } }
 function markPending(){ DB.settings.pending = true; persist(); renderBanner(); }
 function renderBanner(){
   const b = $('#syncBanner'); if(!b) return;
-  b.innerHTML = ((DB.settings.pending||DB.settings.bkPending) && DB.settings.connected && !savingAll && !syncing) ? `<div class="banner"><span class="small">Hay cambios sin guardar en Google</span><button class="btn small" onclick="syncAll(false)">Guardar</button></div>` : '';
+  b.innerHTML = ((DB.settings.pending||(DB.settings.bkPending&&backupOld())) && DB.settings.connected && !savingAll && !syncing) ? `<div class="banner"><span class="small">Hay cambios sin guardar en Google</span><button class="btn small" onclick="syncAll(false)">Guardar</button></div>` : '';
 }
 $('#btnConnect').onclick = async () => { try{ await getToken(true); toast('Conectada a Google ✓ Trayendo tus datos…'); DB.settings.pending=true; await syncAll(false); renderSet(); render(); }catch(e){ toast('⚠️ '+e.message,5000); } };
 $('#btnSync').onclick = () => syncCalendar(true);
