@@ -125,6 +125,7 @@ textarea{min-height:90px;resize:vertical}
 .diaryitem{display:block;width:100%;text-align:left;padding:10px 0;border-bottom:2px dashed var(--line)}
 .diaryitem span{display:block;font-weight:700;margin-top:3px}
 body.dark .diaryitem{border-bottom-color:rgba(255,255,255,.3)}
+.lockgate{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:10px 0}
 /* Estadísticas */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);border-radius:18px;padding:14px}
@@ -285,6 +286,11 @@ body.dark .fab{filter:drop-shadow(4px 4px 0 #000)}
     <h3 style="margin-top:18px">Añadir una regla pasada a mano</h3>
     <div class="row"><div style="flex:1"><label class="f">Inicio</label><input type="date" id="pStart"></div><div style="flex:1"><label class="f">Fin</label><input type="date" id="pEnd"></div></div>
     <button class="btn ghost small" id="btnAddPeriod" style="margin-top:10px">Añadir</button>
+  </div>
+
+  <div class="card">
+    <h3>🔒 Diario privado</h3>
+    <div id="lockBox"></div>
   </div>
 
   <div class="card">
@@ -593,6 +599,67 @@ function toggleDictation(field){
   try{ rec.start(); document.querySelector(`[data-mic="${field}"]`)?.classList.add('rec'); toast('Te escucho… pulsa otra vez para parar 🎙️'); }catch(e){ rec=null; }
 }
 
+/* ============ DIARIO PRIVADO: PIN y huella ============ */
+let diaryUnlocked = false, lockTimer = null;
+const BIO_KEY = 'ciclo-bio';
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hashPin(pin, salt){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+':'+pin)); return b64(d); }
+const hasLock = () => !!(DB.settings.lock && DB.settings.lock.hash);
+const bioId = () => { try{ return localStorage.getItem(BIO_KEY); }catch(e){ return null; } };
+const bioAvailable = () => !!(window.PublicKeyCredential && navigator.credentials);
+const diaryOpen = () => !hasLock() || diaryUnlocked;
+function setUnlocked(){ diaryUnlocked = true; clearTimeout(lockTimer); lockTimer = setTimeout(()=>{ diaryUnlocked=false; }, 10*60*1000); }
+document.addEventListener('visibilitychange', () => { if(document.hidden){ clearTimeout(lockTimer); lockTimer = setTimeout(()=>{ diaryUnlocked=false; }, 60*1000); } });
+async function checkPin(pin){ const L = DB.settings.lock; return L && (await hashPin(pin, L.salt)) === L.hash; }
+async function bioUnlock(){
+  const id = bioId(); if(!id || !bioAvailable()) return false;
+  try{ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), allowCredentials:[{type:'public-key', id:unb64(id)}], userVerification:'required', timeout:60000}}); return true; }
+  catch(e){ return false; }
+}
+async function bioRegister(){
+  if(!bioAvailable()) return toast('Este móvil no permite usar la huella aquí');
+  try{
+    const c = await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{name:'Ciclo'},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)), name:'ciclo', displayName:'Ciclo'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'}, timeout:60000}});
+    localStorage.setItem(BIO_KEY, b64(c.rawId)); toast('Huella activada para el diario 🔒✨'); renderLock();
+  }catch(e){ toast('No se ha podido activar la huella'); }
+}
+/* Bloque de desbloqueo reutilizable (registro del día y estadísticas) */
+function lockGate(after){
+  return `<div class="lockgate"><div style="font-size:2.2rem">🔒</div><b>Diario privado</b>
+    ${bioId()?`<button class="btn" data-unlock-bio>Desbloquear con huella</button>`:''}
+    <div class="row" style="margin-top:10px;max-width:280px"><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" data-pin><button class="btn small" data-unlock-pin style="flex:none">Abrir</button></div></div>`;
+}
+function bindGate(root, after){
+  const b = root.querySelector('[data-unlock-bio]'); if(b) b.onclick = async () => { if(await bioUnlock()){ setUnlocked(); after(); } else toast('No se ha reconocido la huella'); };
+  const inp = root.querySelector('[data-pin]'); const go = async () => { if(await checkPin(inp.value)){ setUnlocked(); after(); } else { inp.value=''; toast('PIN incorrecto'); } };
+  const p = root.querySelector('[data-unlock-pin]'); if(p) p.onclick = go; if(inp) inp.onkeydown = e => { if(e.key==='Enter') go(); };
+}
+/* Ajustes del bloqueo */
+function renderLock(){
+  const el = $('#lockBox'); if(!el) return;
+  if(!hasLock()){
+    el.innerHTML = `<p class="muted small" style="margin:0 0 8px">Protege tu diario y tu gratitud con un PIN (y la huella si quieres). Lo demás seguirá visible.</p>
+      <div class="row"><input type="password" inputmode="numeric" maxlength="8" placeholder="PIN nuevo" id="pin1"><input type="password" inputmode="numeric" maxlength="8" placeholder="Repítelo" id="pin2"></div>
+      <button class="btn small" id="pinSet" style="margin-top:10px">Activar PIN</button>`;
+    $('#pinSet').onclick = async () => { const a=$('#pin1').value, b=$('#pin2').value;
+      if(!/^\d{4,8}$/.test(a)) return toast('Usa de 4 a 8 números'); if(a!==b) return toast('Los PIN no coinciden');
+      const salt = b64(crypto.getRandomValues(new Uint8Array(12))); DB.settings.lock = {salt, hash: await hashPin(a,salt)}; persist(); scheduleBackup(); setUnlocked();
+      toast('Diario protegido 🔒'); renderLock(); };
+  } else {
+    el.innerHTML = `<p style="margin:0 0 10px">🔒 Tu diario está protegido con PIN${bioId()?' y huella':''}.</p>
+      <div class="btns">${bioAvailable() && !bioId() ? '<button class="btn small" id="bioOn">Usar huella</button>' : ''}${bioId()?'<button class="btn ghost small" id="bioOff">Quitar huella</button>':''}
+      <button class="btn ghost small" id="pinOff">Quitar PIN</button><button class="btn ghost small" id="pinForgot">Olvidé mi PIN</button></div>`;
+    if($('#bioOn')) $('#bioOn').onclick = bioRegister;
+    if($('#bioOff')) $('#bioOff').onclick = () => { localStorage.removeItem(BIO_KEY); renderLock(); };
+    $('#pinOff').onclick = async () => { const p = prompt('Escribe tu PIN actual para quitar la protección'); if(p===null) return; if(!(await checkPin(p))) return toast('PIN incorrecto'); DB.settings.lock=null; localStorage.removeItem(BIO_KEY); persist(); scheduleBackup(); toast('Protección quitada'); renderLock(); };
+    $('#pinForgot').onclick = async () => { try{ token=null; await getToken(true); DB.settings.lock=null; localStorage.removeItem(BIO_KEY); persist(); scheduleBackup(); toast('Has confirmado con tu Google: crea un PIN nuevo'); renderLock(); }catch(e){ toast('Para recuperar, entra con tu cuenta de Google'); } };
+  }
+}
+
 function phaseHtml(key, inf){
   const ph = PHASES[key];
   return `<h3>${ph.emoji} ${ph.name}${inf?` <span class="small" style="font-family:Nunito,sans-serif;font-weight:800">· ${FERT[inf.fert].toLowerCase()}</span>`:''}</h3>
@@ -725,14 +792,6 @@ function renderDay(){
       <span class="pill"><i class="dot" style="background:${PHASES[inf.phase].hex}"></i>${PHASES[inf.phase].name}</span>
       <span class="pill"><i class="dot" style="background:${inf.fertile?'var(--lav)':'#ffffff'}"></i>${FERT[inf.fert]}</span>
       <span class="pill">${moonInfo(d)[0]} ${moonInfo(d)[1]}</span></div></div>`:''}
-    <div class="card journal"><h3>📔 Mi diario</h3>
-      <div class="muted small" style="margin-bottom:6px">${inf ? esc(CARE[inf.phase].emocion[3]) : '¿Qué tal ha ido el día?'}</div>
-      <textarea id="in_journal" placeholder="Lo que te ha pasado, lo que sientes, lo que quieras…">${esc(r.journal)}</textarea>
-      <button class="btn small mic" data-mic="journal">🎙️ Dictar</button>
-      <h3 style="margin-top:16px">🙏 Gratitud</h3>
-      <textarea id="in_grat" placeholder="Hoy agradezco…">${esc(r.grat)}</textarea>
-      <button class="btn small mic" data-mic="grat">🎙️ Dictar</button>
-    </div>
     <div class="card">
       <div class="toggle"><h3 style="margin:0">🩸 Tengo la regla</h3><button class="switch ${r.period?'on':''}" id="swPeriod"></button></div>
       ${r.period?`<label class="f">Flujo</label>${chips('flow',OPTS.flow,false)}`:''}
@@ -746,7 +805,15 @@ function renderDay(){
     <div class="card"><h3>Actividad sexual</h3>${chips('sex',OPTS.sex,true)}</div>
     ${s.pill?`<div class="card"><div class="toggle"><h3 style="margin:0">💊 Píldora tomada</h3><button class="switch ${r.pill?'on':''}" id="swPill"></button></div></div>`:''}
     <div class="card"><h3>Medicamentos</h3><input id="inMeds" value="${esc(r.meds)}" placeholder="Ibuprofeno 400, magnesio…"></div>
-    <div class="card"><h3>Notas</h3><textarea id="inNotes" placeholder="Cómo te sientes, qué has comido, qué has hecho…">${esc(r.notes)}</textarea></div>`;
+    <div class="card"><h3>Notas</h3><textarea id="inNotes" placeholder="Cómo te sientes, qué has comido, qué has hecho…">${esc(r.notes)}</textarea></div>
+    <div class="card journal" id="journalCard">${diaryOpen() ? `<h3>📔 Mi diario ${hasLock()?'<span class="small">🔓</span>':''}</h3>
+      <div class="muted small" style="margin-bottom:6px">${inf ? esc(CARE[inf.phase].emocion[3]) : '¿Qué tal ha ido el día?'}</div>
+      <textarea id="in_journal" placeholder="Lo que te ha pasado, lo que sientes, lo que quieras…">${esc(r.journal)}</textarea>
+      <button class="btn small mic" data-mic="journal">🎙️ Dictar</button>
+      <h3 style="margin-top:16px">🙏 Gratitud</h3>
+      <textarea id="in_grat" placeholder="Hoy agradezco…">${esc(r.grat)}</textarea>
+      <button class="btn small mic" data-mic="grat">🎙️ Dictar</button>` : lockGate()}
+    </div>`;
   $('#swPeriod').onclick = () => { const on = !getDay(curDay).period; setDay(curDay, {period:on, flow: on ? (getDay(curDay).flow||'medio') : undefined}); periodChanged(); renderDay(); };
   if($('#swPill')) $('#swPill').onclick = () => { setDay(curDay,{pill:!getDay(curDay).pill}); renderDay(); };
   $('#dBody').querySelectorAll('.chip').forEach(b => b.onclick = () => {
@@ -761,7 +828,8 @@ function renderDay(){
   $('#inTemp').onchange = e => { const v = parseFloat(String(e.target.value).replace(',','.')); setDay(curDay,{temp: isNaN(v)?undefined:v}); };
   $('#inMeds').onchange = e => setDay(curDay,{meds:e.target.value.trim()});
   $('#inNotes').onchange = e => setDay(curDay,{notes:e.target.value.trim()});
-  ['journal','grat'].forEach(f => { const ta=$('#in_'+f); ta.oninput = () => { clearTimeout(ta._t); ta._t=setTimeout(()=>setDay(curDay,{[f]:ta.value.trim()}),600); }; ta.onchange = () => setDay(curDay,{[f]:ta.value.trim()}); });
+  if(!diaryOpen()){ const y=$('#sheet').scrollTop; bindGate($('#journalCard'), () => { renderDay(); $('#sheet').scrollTop = y; }); }
+  ['journal','grat'].forEach(f => { const ta=$('#in_'+f); if(!ta) return; ta.oninput = () => { clearTimeout(ta._t); ta._t=setTimeout(()=>setDay(curDay,{[f]:ta.value.trim()}),600); }; ta.onchange = () => setDay(curDay,{[f]:ta.value.trim()}); });
   $('#dBody').querySelectorAll('[data-mic]').forEach(b => b.onclick = () => toggleDictation(b.dataset.mic));
 }
 
@@ -804,6 +872,7 @@ function renderStats(){
     return `<div style="padding:.5rem 0;border-bottom:1px solid var(--line)"><div class="row"><i class="dot" style="background:${PHASES[k].hex}"></i><b>${PHASES[k].name}</b></div><div class="muted small" style="margin-top:3px">${top.length? top.map(([n,c])=>`${esc(n)} (${c})`).join(' · ') : 'Sin registros todavía'}</div></div>`; }).join('');
   // diario
   const dd = Object.entries(DB.days).filter(([d,r])=>r.journal||r.grat).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,15);
+  if(!diaryOpen() && dd.length){ $('#diary').innerHTML = lockGate(); bindGate($('#diary'), renderStats); } else
   $('#diary').innerHTML = dd.length ? dd.map(([d,r])=>`<button class="diaryitem" onclick="openDay('${d}')"><b>${fmtLong(d)}</b>${r.journal?`<span>${esc(r.journal.slice(0,140))}${r.journal.length>140?'…':''}</span>`:''}${r.grat?`<span>🙏 ${esc(r.grat.slice(0,100))}</span>`:''}</button>`).join('') : '<span class="muted">Cuando escribas en tu diario, lo verás aquí.</span>';
   // historial
   const cyc = MODEL.cycles.filter(c=>!c.predicted).slice().reverse();
@@ -824,7 +893,7 @@ function renderCustom(){
     if(!confirm(`¿Quitar «${x}» de la lista?`)) return; l.splice(+b.dataset.i,1); persist(); scheduleBackup(); renderCustom(); });
 }
 function renderSet(){
-  renderCustom();
+  renderCustom(); renderLock();
   const s = DB.settings;
   document.querySelectorAll('[data-set]').forEach(b => { b.classList.toggle('on', !!s[b.dataset.set]); b.onclick = () => { s[b.dataset.set]=!s[b.dataset.set]; persist(); renderSet(); if(b.dataset.set==='calPhases') markPending(); }; });
   $('#monthsAhead').value = s.monthsAhead; $('#remDays').value = s.remDays;
